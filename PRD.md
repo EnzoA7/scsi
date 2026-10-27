@@ -1584,17 +1584,17 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 1 — Fundação do projeto
 
-- [ ] Criar repositório Git com `.gitignore` (ignorar `.venv/`, `.env`, `media/`, `staticfiles/`)
-- [ ] Instalar Python > 3.13 e criar ambiente virtual `.venv` na raiz do projeto
-- [ ] Instalar Django > 6.0 e criar o projeto com apps na raiz (projeto `core`)
-- [ ] Criar o app `base` (recursos compartilhados) na raiz
-- [ ] Criar `requirements.txt` na raiz com dependências (Django, django-environ, psycopg, whitenoise, celery, redis, langchain, langgraph, markdown, bleach, reportlab, pypdf, dj-celery-panel, pillow)
-- [ ] Criar `.env` e `.env.example` na raiz com valores não sensíveis (DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, POSTGRES_*/RABBITMQ_* de dev, SECRET_KEY de dev)
-- [ ] Configurar `core/settings.py` (único) com django-environ + helper `read_secret` (`*_FILE` → Docker Secrets; fallback de variável em dev): SECRET_KEY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DATABASES por partes, CELERY_BROKER_URL montada com escape, CACHES, TIME_ZONE='America/Sao_Paulo', LANGUAGE_CODE='pt-br', USE_TZ
-- [ ] Configurar STORAGES com WhiteNoise (`CompressedStaticFilesStorage`), STATIC_ROOT e MEDIA_ROOT
-- [ ] Criar `base.HealthView` (200, sem banco, sem auth) e rota `/health/` em `core/urls.py`
-- [ ] Configurar `SECURE_REDIRECT_EXEMPT = [r'^health/$']` para o healthcheck
-- [ ] Primeiro commit com estrutura validada (`python manage.py check`)
+- [X] Criar repositório Git com `.gitignore` (ignorar `.venv/`, `.env`, `media/`, `staticfiles/`)
+- [X] Instalar Python > 3.13 e criar ambiente virtual `.venv` na raiz do projeto
+- [X] Instalar Django > 6.0 e criar o projeto com apps na raiz (projeto `core`)
+- [X] Criar o app `base` (recursos compartilhados) na raiz
+- [X] Criar `requirements.txt` na raiz com dependências (Django, django-environ, psycopg, whitenoise, celery, redis, langchain, langgraph, markdown, bleach, reportlab, pypdf, dj-celery-panel, pillow)
+- [X] Criar `.env` e `.env.example` na raiz com valores não sensíveis (DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, POSTGRES_*/RABBITMQ_* de dev, SECRET_KEY de dev)
+- [X] Configurar `core/settings.py` (único) com django-environ + helper `read_secret` (`*_FILE` → Docker Secrets; fallback de variável em dev): SECRET_KEY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DATABASES por partes, CELERY_BROKER_URL montada com escape, CACHES, TIME_ZONE='America/Sao_Paulo', LANGUAGE_CODE='pt-br', USE_TZ
+- [X] Configurar STORAGES com WhiteNoise (`CompressedStaticFilesStorage`), STATIC_ROOT e MEDIA_ROOT
+- [X] Criar `base.HealthView` (200, sem banco, sem auth) e rota `/health/` em `core/urls.py`
+- [X] Configurar `SECURE_REDIRECT_EXEMPT = [r'^health/$']` para o healthcheck
+- [X] Primeiro commit com estrutura validada (`python manage.py check`)
 
 ### Sprint 2 — Infra local (Docker Compose) e Celery
 
