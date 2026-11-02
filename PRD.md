@@ -1598,29 +1598,29 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 2 — Infra local (Docker Compose) e Celery
 
-- [ ] Escrever `Dockerfile` (python:3.13-slim, requirements, código, entrypoints)
-- [ ] Criar a imagem própria do RabbitMQ: `docker/rabbitmq/Dockerfile` (base `rabbitmq:4.1-management`) + `docker/entrypoint.rabbitmq.sh` (lê o secret `scsi_rabbitmq_password` e exporta `RABBITMQ_DEFAULT_PASS` antes do entrypoint original)
-- [ ] Criar management command `wait_for_db` (aguarda PostgreSQL com deadline)
-- [ ] Criar management command `migrate_safely` (migrations com advisory lock `pg_advisory_lock`)
-- [ ] Escrever `docker/entrypoint.app.sh` (`wait_for_db` → `migrate_safely` → `collectstatic --clear --noinput` → `exec "$@"` — sem manipulação de segredos, lidos pelo settings)
-- [ ] Escrever `docker/entrypoint.celery.sh` (apenas `wait_for_db` → `exec "$@"` — sem migrations, sem collectstatic, sem segredos)
-- [ ] Integrar Celery ao Django (`core/celery.py`, `core/__init__.py`, CELERY_BROKER_URL RabbitMQ, CELERY_RESULT_BACKEND Redis)
-- [ ] Escrever `docker-compose.yml` local com serviços: app, db (postgres), redis, rabbitmq (`RABBITMQ_DEFAULT_VHOST=scsi`), celery_worker, celery_beat, traefik (HTTP simples :80)
-- [ ] Instalar e registrar `dj-celery-panel` no admin do Django
-- [ ] Subir o ambiente local (`docker compose up --build`) e validar `/health/`, admin e uma task de exemplo no painel
+- [X] Escrever `Dockerfile` (python:3.13-slim, requirements, código, entrypoints)
+- [X] Criar a imagem própria do RabbitMQ: `docker/rabbitmq/Dockerfile` (base `rabbitmq:4.1-management`) + `docker/entrypoint.rabbitmq.sh` (lê o secret `scsi_rabbitmq_password` e exporta `RABBITMQ_DEFAULT_PASS` antes do entrypoint original)
+- [X] Criar management command `wait_for_db` (aguarda PostgreSQL com deadline)
+- [X] Criar management command `migrate_safely` (migrations com advisory lock `pg_advisory_lock`)
+- [X] Escrever `docker/entrypoint.app.sh` (`wait_for_db` → `migrate_safely` → `collectstatic --clear --noinput` → `exec "$@"` — sem manipulação de segredos, lidos pelo settings)
+- [X] Escrever `docker/entrypoint.celery.sh` (apenas `wait_for_db` → `exec "$@"` — sem migrations, sem collectstatic, sem segredos)
+- [X] Integrar Celery ao Django (`core/celery.py`, `core/__init__.py`, CELERY_BROKER_URL RabbitMQ, CELERY_RESULT_BACKEND Redis)
+- [X] Escrever `docker-compose.yml` local com serviços: app, db (postgres), redis, rabbitmq (`RABBITMQ_DEFAULT_VHOST=scsi`), celery_worker, celery_beat, traefik (HTTP simples :80)
+- [X] Instalar e registrar `dj-celery-panel` no admin do Django
+- [X] Subir o ambiente local (`docker compose up --build`) e validar `/health/`, admin e uma task de exemplo no painel
 
 ### Sprint 3 — Autenticação, tenant e onboarding
 
-- [ ] Criar app `accounts` com `Brokerage` (razão social e CNPJ obrigatórios, CNPJ único) e `User` custom (email como USERNAME_FIELD)
-- [ ] Definir `AUTH_USER_MODEL` e papéis (`owner`, `agent`, `producer`) com permissões por grupo
-- [ ] Criar models abstratas em `base` (timestamps `created_at`/`updated_at` + FK tenant `brokerage`)
-- [ ] Implementar `TenantMiddleware` (`request.tenant` a partir do usuário logado)
-- [ ] Implementar `TenantQuerySet`/`TenantManager` com `for_user()` (filtro automático por corretora)
-- [ ] Implementar login por email (auth nativa do Django) com templates PT-BR conforme o design system
-- [ ] Implementar recuperação de senha nativa do Django com disparo de email (SMTP do `.env`)
-- [ ] Implementar tela de criar conta: registro do usuário + dados da corretora (CNPJ e Razão Social obrigatórios) em transação (tenant + `owner`)
-- [ ] Implementar landing page pública na raiz (`/`) com apresentação e CTAs para login/criar conta
-- [ ] Restringir todas as views autenticadas (rotas fechadas; exceto landing/login/signup/health)
+- [X] Criar app `accounts` com `Brokerage` (razão social e CNPJ obrigatórios, CNPJ único) e `User` custom (email como USERNAME_FIELD)
+- [X] Definir `AUTH_USER_MODEL` e papéis (`owner`, `agent`, `producer`) com permissões por grupo
+- [X] Criar models abstratas em `base` (timestamps `created_at`/`updated_at` + FK tenant `brokerage`)
+- [X] Implementar `TenantMiddleware` (`request.tenant` a partir do usuário logado)
+- [X] Implementar `TenantQuerySet`/`TenantManager` com `for_user()` (filtro automático por corretora)
+- [X] Implementar login por email (auth nativa do Django) com templates PT-BR conforme o design system
+- [X] Implementar recuperação de senha nativa do Django com disparo de email (SMTP do `.env`)
+- [X] Implementar tela de criar conta: registro do usuário + dados da corretora (CNPJ e Razão Social obrigatórios) em transação (tenant + `owner`)
+- [X] Implementar landing page pública na raiz (`/`) com apresentação e CTAs para login/criar conta
+- [X] Restringir todas as views autenticadas (rotas fechadas; exceto landing/login/signup/health)
 
 ### Sprint 4 — Layout base e design system
 

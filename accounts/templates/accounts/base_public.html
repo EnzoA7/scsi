@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}SCSI · Gestão inteligente para corretoras{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'accounts/css/public.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'base:landing' %}" aria-label="SCSI — página inicial">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>SCSI</span>
+    </a>
+    <nav class="header-actions" aria-label="Acesso à conta">
+      {% if user.is_authenticated %}
+        <span class="header-greeting">Olá, {{ user.get_short_name }}</span>
+        <form action="{% url 'accounts:logout' %}" method="post">
+          {% csrf_token %}
+          <button class="button button-quiet" type="submit">Sair</button>
+        </form>
+      {% else %}
+        <a class="header-link" href="{% url 'accounts:login' %}">Entrar</a>
+        <a class="button button-primary button-small" href="{% url 'accounts:signup' %}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if messages %}
+    <div class="message-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <span>SCSI · Sistema de Gestão para Corretora de Seguros Inteligente</span>
+    <span>Feito para simplificar a rotina da sua corretora.</span>
+  </footer>
+</body>
+</html>

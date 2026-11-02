@@ -1,0 +1,51 @@
+{% extends 'accounts/base_public.html' %}
+
+{% block title %}Criar conta da corretora · SCSI{% endblock %}
+
+{% block content %}
+<main class="auth-shell auth-shell-wide">
+  <section class="auth-card signup-card" aria-labelledby="page-title">
+    <a class="back-link" href="{% url 'base:landing' %}">← Página inicial</a>
+    <p class="eyebrow">Comece por aqui</p>
+    <h1 id="page-title">Crie o espaço da sua corretora.</h1>
+    <p class="auth-intro">Cadastre seus dados e os da empresa. Você será o administrador inicial da corretora.</p>
+    {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <fieldset class="form-section">
+        <legend>Seus dados de acesso</legend>
+        <div class="form-grid">
+          {% for field in form %}
+            {% if field.name == 'full_name' or field.name == 'email' or field.name == 'password1' or field.name == 'password2' %}
+              <div class="form-field{% if field.name == 'password1' or field.name == 'password2' %} form-field-half{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="form-section">
+        <legend>Dados da corretora</legend>
+        <div class="form-grid">
+          {% for field in form %}
+            {% if field.name == 'brokerage_name' or field.name == 'brokerage_cnpj' or field.name == 'trade_name' or field.name == 'brokerage_email' or field.name == 'phone' or field.name == 'address' %}
+              <div class="form-field{% if field.name == 'brokerage_cnpj' or field.name == 'phone' %} form-field-half{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'brokerage_name' or field.name == 'brokerage_cnpj' %}<span class="required-mark" aria-label="obrigatório">*</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="privacy-note">Ao continuar, sua corretora será criada em um ambiente privado e seu perfil terá o papel de dono/administrador.</p>
+      <button class="button button-primary button-full" type="submit">Criar conta da corretora</button>
+    </form>
+    <p class="auth-switch">Já tem uma conta? <a href="{% url 'accounts:login' %}">Entrar</a></p>
+  </section>
+</main>
+{% endblock %}

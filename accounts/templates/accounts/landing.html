@@ -1,0 +1,48 @@
+{% extends 'accounts/base_public.html' %}
+
+{% block title %}SCSI · Sua corretora, mais inteligente{% endblock %}
+
+{% block content %}
+<main>
+  <section class="hero shell">
+    <div class="hero-copy">
+      <p class="eyebrow">Gestão de seguros em um só lugar</p>
+      <h1>Sua corretora merece uma gestão <span>mais inteligente.</span></h1>
+      <p class="hero-description">Organize clientes, propostas, apólices e o relacionamento com sua equipe em uma plataforma feita para o dia a dia de quem trabalha com seguros.</p>
+      <div class="hero-actions">
+        {% if user.is_authenticated %}
+          <p class="signed-in-note">Você já está conectado como <strong>{{ user.email }}</strong>.</p>
+        {% else %}
+          <a class="button button-primary" href="{% url 'accounts:signup' %}">Criar conta da corretora <span aria-hidden="true">→</span></a>
+          <a class="button button-outline" href="{% url 'accounts:login' %}">Já tenho uma conta</a>
+        {% endif %}
+      </div>
+      <p class="hero-footnote">Comece com os dados da sua corretora. O CNPJ e a razão social são necessários para criar o espaço da empresa.</p>
+    </div>
+    <div class="hero-panel" aria-label="Visão geral da gestão">
+      <div class="panel-heading">
+        <div><span class="panel-kicker">Visão da corretora</span><strong>Seu trabalho, em perspectiva</strong></div>
+        <span class="panel-status"><i></i> Organizado</span>
+      </div>
+      <div class="panel-metrics">
+        <article class="metric-card"><span>Carteira</span><strong>Clientes e apólices</strong><small>Informações conectadas</small></article>
+        <article class="metric-card"><span>Comercial</span><strong>Negócios e propostas</strong><small>Acompanhamento claro</small></article>
+        <article class="metric-card metric-card-wide"><span>Equipe</span><strong>Uma visão para cada papel</strong><small>Corretora · agentes · produtores</small></article>
+      </div>
+      <div class="panel-note"><span class="note-icon" aria-hidden="true">✓</span><span>Dados da sua corretora em um ambiente privado.</span></div>
+    </div>
+  </section>
+
+  <section class="benefits shell" aria-labelledby="benefits-title">
+    <div class="section-heading">
+      <p class="eyebrow">Uma rotina mais simples</p>
+      <h2 id="benefits-title">Menos planilhas. Mais visão do negócio.</h2>
+    </div>
+    <div class="benefit-grid">
+      <article class="benefit-card"><span class="benefit-number">01</span><h3>Carteira conectada</h3><p>Tenha os dados de clientes, propostas e apólices organizados no mesmo lugar.</p></article>
+      <article class="benefit-card"><span class="benefit-number">02</span><h3>Equipe alinhada</h3><p>Organize a atuação da corretora, dos agentes e dos produtores em uma estrutura comum.</p></article>
+      <article class="benefit-card"><span class="benefit-number">03</span><h3>Processos acompanhados</h3><p>Acompanhe oportunidades e etapas comerciais sem perder o contexto da negociação.</p></article>
+    </div>
+  </section>
+</main>
+{% endblock %}

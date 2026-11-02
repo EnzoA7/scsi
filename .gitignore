@@ -1,3 +1,6 @@
+# Estudo
+explicação/
+
 # Python
 __pycache__/
 *.pyc
@@ -29,3 +32,4 @@ staticfiles/
 # IA / ferramentas locais
 .claude/
 .opencode/
+.agents/
