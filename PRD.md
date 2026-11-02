@@ -1508,12 +1508,12 @@ Uso: `{{ message.content|to_html }}`.
 
 ## 12. Design system e UI/UX
 
-### 12.1 Arquivos de referência [P0]
+### 12.1 Arquivo de referência [P0]
 
-- Modo light: `design_system/design-system-light.html`
-- Modo dark: `design_system/design-system-dark.html`
+- Referência canônica: `design_system/design-system.html` — shell Duralux, componentes e padrões Bootstrap, com alternância light/dark.
+- O HTML referencia recursos locais em `design_system/refs/duralux/` (CSS, JavaScript, ícones e imagens). Esses recursos ou equivalentes locais precisam estar disponíveis para renderizar a referência completa.
 
-**Todo** o design do sistema — cores, componentes e tipografias — **respeita rigorosamente** o design system definido nesses arquivos. Se ainda não versionados no repositório, versionar na primeira sprint (dependência de UI).
+**Todo** o design do sistema — cores semânticas, componentes, tipografia, navegação e shell — **respeita rigorosamente** `design_system/design-system.html`. Os temas claro e escuro seguem o controle de tema demonstrado na referência.
 
 ### 12.2 Regras de UI [P0/P1]
 
@@ -1624,7 +1624,7 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 4 — Layout base e design system
 
-- [ ] Versionar `design-system-light.html` e `design-system-dark.html` no repositório
+- [ ] Versionar `design-system.html` e os recursos locais que ele referencia (ou fornecer equivalentes locais para os recursos ausentes)
 - [ ] Criar layout base autenticado (sidebar + topbar + área de conteúdo) conforme o design system
 - [ ] Implementar botão de alternância light/dark com persistência por usuário
 - [ ] Criar componentes reutilizáveis no padrão do design system (botões, tabelas, cards, badges, modais, toasts, skeletons)

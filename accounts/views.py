@@ -9,6 +9,19 @@ from django.views.generic import FormView
 from .forms import EmailAuthenticationForm, SignupForm
 
 
+class DuraluxFormMixin:
+    """Apply the Duralux/Bootstrap form-control class to native auth forms."""
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        for field in form.fields.values():
+            classes = field.widget.attrs.get('class', '').split()
+            if 'form-control' not in classes:
+                classes.append('form-control')
+            field.widget.attrs['class'] = ' '.join(classes)
+        return form
+
+
 @method_decorator(login_not_required, name='dispatch')
 class SignupView(FormView):
     form_class = SignupForm
@@ -40,7 +53,7 @@ class LoginView(auth_views.LoginView):
     redirect_authenticated_user = True
 
 
-class PasswordResetView(auth_views.PasswordResetView):
+class PasswordResetView(DuraluxFormMixin, auth_views.PasswordResetView):
     template_name = 'accounts/password_reset_form.html'
     email_template_name = 'accounts/password_reset_email.txt'
     subject_template_name = 'accounts/password_reset_subject.txt'
@@ -51,7 +64,9 @@ class PasswordResetDoneView(auth_views.PasswordResetDoneView):
     template_name = 'accounts/password_reset_done.html'
 
 
-class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+class PasswordResetConfirmView(
+    DuraluxFormMixin, auth_views.PasswordResetConfirmView
+):
     template_name = 'accounts/password_reset_confirm.html'
     success_url = reverse_lazy('accounts:password_reset_complete')
 

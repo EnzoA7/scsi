@@ -16,9 +16,15 @@ class EmailAuthenticationForm(AuthenticationForm):
 
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(request, *args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
         self.fields['username'].label = 'Email'
         self.fields['username'].widget = forms.EmailInput(
-            attrs={'autocomplete': 'email', 'autofocus': True}
+            attrs={
+                'class': 'form-control',
+                'autocomplete': 'email',
+                'autofocus': True,
+            }
         )
 
 
@@ -70,6 +76,11 @@ class SignupForm(forms.Form):
         strip=False,
         widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
 
     def clean_full_name(self):
         return self.cleaned_data['full_name'].strip()

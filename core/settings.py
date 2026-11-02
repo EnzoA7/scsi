@@ -125,6 +125,9 @@ STORAGES = {
 }
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [
+    ('design_system', BASE_DIR / 'design_system'),
+]
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
