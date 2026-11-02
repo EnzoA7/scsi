@@ -1,0 +1,8 @@
+<dialog class="scsi-modal" id="{{ modal_id }}" aria-labelledby="{{ modal_id }}-title" data-scsi-modal>
+  <div class="scsi-modal-header">
+    <h2 id="{{ modal_id }}-title">{{ title }}</h2>
+    <button class="scsi-icon-button" type="button" data-modal-close aria-label="Fechar janela"><i class="feather-x" aria-hidden="true"></i></button>
+  </div>
+  <div class="scsi-modal-body">{{ message }}</div>
+  {% if confirm_label %}<div class="scsi-modal-footer"><button class="btn btn-primary" type="button" data-modal-close>{{ confirm_label }}</button></div>{% endif %}
+</dialog>

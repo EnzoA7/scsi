@@ -1624,13 +1624,13 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 4 — Layout base e design system
 
-- [ ] Versionar `design-system.html` e os recursos locais que ele referencia (ou fornecer equivalentes locais para os recursos ausentes)
-- [ ] Criar layout base autenticado (sidebar + topbar + área de conteúdo) conforme o design system
-- [ ] Implementar botão de alternância light/dark com persistência por usuário
-- [ ] Criar componentes reutilizáveis no padrão do design system (botões, tabelas, cards, badges, modais, toasts, skeletons)
-- [ ] Garantir responsividade em todos os breakpoints (mobile-first)
-- [ ] Implementar menu lateral por papel de usuário + item de acesso ao chat de IA
-- [ ] Criar redirecionamento pós-login para o dashboard
+- [X] Versionar `design-system.html` e os recursos locais que ele referencia (ou fornecer equivalentes locais para os recursos ausentes)
+- [X] Criar layout base autenticado (sidebar + topbar + área de conteúdo) conforme o design system
+- [X] Implementar botão de alternância light/dark com persistência por usuário
+- [X] Criar componentes reutilizáveis no padrão do design system (botões, tabelas, cards, badges, modais, toasts, skeletons)
+- [X] Garantir responsividade em todos os breakpoints (mobile-first)
+- [X] Implementar menu lateral por papel de usuário + item de acesso ao chat de IA
+- [X] Criar redirecionamento pós-login para o dashboard
 
 ### Sprint 5 — Catálogos e clientes
 

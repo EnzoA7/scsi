@@ -1,0 +1,91 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR" data-theme-preference="{{ user.theme_preference }}" data-theme-user-id="{{ user.pk }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Painel{% endblock %} · SCSI</title>
+  <link rel="shortcut icon" type="image/x-icon" href="{% static 'design_system/refs/duralux/images/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'design_system/refs/duralux/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'design_system/refs/duralux/css/vendors.min.css' %}">
+  <link rel="stylesheet" href="{% static 'design_system/refs/duralux/css/daterangepicker.min.css' %}">
+  <link rel="stylesheet" href="{% static 'design_system/refs/duralux/css/theme.min.css' %}">
+  <link rel="stylesheet" href="{% static 'base/css/app.css' %}">
+</head>
+<body class="scsi-app">
+  <div class="scsi-app-shell">
+    {% include 'base/partials/navigation.html' %}
+    <button class="scsi-sidebar-backdrop" type="button" data-sidebar-close aria-label="Fechar menu"></button>
+
+    <header class="nxl-header">
+      <div class="header-wrapper">
+        <div class="header-left d-flex align-items-center gap-3">
+          <button class="nxl-head-mobile-toggler scsi-icon-button d-lg-none" type="button" data-sidebar-toggle aria-controls="scsi-navigation" aria-expanded="false" aria-label="Abrir menu">
+            <i class="feather-menu" aria-hidden="true"></i>
+          </button>
+          <button class="nxl-navigation-toggle scsi-icon-button d-none d-lg-inline-flex" type="button" data-sidebar-collapse aria-label="Recolher menu" title="Recolher menu">
+            <i class="feather-align-left" aria-hidden="true"></i>
+          </button>
+          <span class="scsi-header-brokerage text-truncate">{{ user.brokerage.trade_name|default:user.brokerage.name|default:'SCSI' }}</span>
+        </div>
+        <div class="header-right ms-auto d-flex align-items-center gap-2">
+          <button class="nxl-head-link me-0 scsi-icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema">
+            <i class="feather-moon" id="theme-icon" aria-hidden="true"></i>
+          </button>
+          <div class="scsi-user-summary d-none d-sm-flex align-items-center gap-2">
+            <span class="scsi-user-avatar" aria-hidden="true">{{ user.get_short_name|first|upper }}</span>
+            <span class="scsi-user-copy">
+              <strong class="text-truncate">{{ user.get_short_name }}</strong>
+              <small>{{ user.get_role_display }}</small>
+            </span>
+          </div>
+          <form action="{% url 'accounts:logout' %}" method="post" class="scsi-logout-form">
+            {% csrf_token %}
+            <button class="btn btn-light-brand btn-sm" type="submit"><i class="feather-log-out me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Sair</span></button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <form id="theme-preference-form" class="d-none" method="post" action="{% url 'base:theme_preference' %}">
+      {% csrf_token %}
+      <input type="hidden" name="theme" value="{{ user.theme_preference }}">
+    </form>
+
+    {% if messages %}
+      <div class="scsi-toast-stack" aria-live="polite" aria-atomic="false">
+        {% for message in messages %}
+          {% include 'base/components/toast.html' with message=message variant=message.tags only %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="nxl-container" id="main-content">
+      <div class="nxl-content">
+        <div class="page-header">
+          <div class="page-header-left d-flex align-items-center">
+            <div class="page-header-title">
+              <h1 class="m-b-10">{% block page_title %}Painel{% endblock %}</h1>
+            </div>
+            <ul class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="{% url 'base:dashboard' %}">Início</a></li>
+              {% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Painel</li>{% endblock %}
+            </ul>
+          </div>
+          <div class="page-header-right ms-auto">
+            {% block page_actions %}{% endblock %}
+          </div>
+        </div>
+        <section class="main-content">
+          {% block content %}{% endblock %}
+        </section>
+        <footer class="scsi-app-footer">SCSI · Sistema de Gestão para Corretora de Seguros Inteligente</footer>
+      </div>
+    </main>
+  </div>
+
+  <script defer src="{% static 'base/js/theme.js' %}"></script>
+  <script defer src="{% static 'base/js/app.js' %}"></script>
+</body>
+</html>

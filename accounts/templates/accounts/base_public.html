@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme-preference="{{ user.theme_preference|default:'' }}" data-theme-user-id="{% if user.is_authenticated %}{{ user.pk }}{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,45 +53,10 @@
     <span>SCSI · Sistema de Gestão para Corretora de Seguros Inteligente</span>
     <span>Feito para simplificar a rotina da sua corretora.</span>
   </footer>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      const toggle = document.getElementById('theme-toggle');
-      const icon = document.getElementById('theme-icon');
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
-      let savedTheme = null;
-
-      try {
-        savedTheme = localStorage.getItem('scsi-duralux-theme');
-      } catch (_) {
-        // O tema continua alternável mesmo quando o armazenamento não está disponível.
-      }
-
-      function setTheme(theme, persist = false) {
-        root.dataset.theme = theme;
-        root.dataset.bsTheme = theme;
-        const dark = theme === 'dark';
-        root.classList.add('app-font-family-inter');
-        root.classList.toggle('app-skin-dark', dark);
-        icon.className = dark ? 'feather-sun' : 'feather-moon';
-        toggle.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
-        toggle.setAttribute('title', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
-        if (persist) {
-          try {
-            localStorage.setItem('scsi-duralux-theme', theme);
-          } catch (_) {
-            // A preferência vale para a página atual mesmo sem armazenamento.
-          }
-        }
-      }
-
-      setTheme(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : systemTheme);
-      toggle.addEventListener('click', () => {
-        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
-      });
-    })();
-  </script>
+  <form id="theme-preference-form" class="d-none" method="post" action="{% url 'base:theme_preference' %}">
+    {% csrf_token %}
+    <input type="hidden" name="theme" value="{{ user.theme_preference|default:'light' }}">
+  </form>
+  <script defer src="{% static 'base/js/theme.js' %}"></script>
 </body>
 </html>

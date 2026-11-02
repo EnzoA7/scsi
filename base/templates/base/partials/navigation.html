@@ -1,0 +1,51 @@
+{% load static %}
+<nav class="nxl-navigation" id="scsi-navigation" aria-label="Navegação principal">
+  <div class="navbar-wrapper">
+    <div class="m-header">
+      <a href="{% url 'base:dashboard' %}" class="b-brand scsi-brand" aria-label="SCSI — painel">
+        <span class="scsi-brand-mark" aria-hidden="true">S</span>
+        <span class="scsi-brand-name">SCSI</span>
+      </a>
+    </div>
+    <div class="navbar-content">
+      <ul class="nxl-navbar">
+        <li class="nxl-item nxl-caption"><label>Espaço de trabalho</label></li>
+        <li class="nxl-item{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
+          <a href="{% url 'base:dashboard' %}" class="nxl-link"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+            <span class="nxl-micon"><i class="feather-home" aria-hidden="true"></i></span><span class="nxl-mtext">Painel</span>
+          </a>
+        </li>
+
+        <li class="nxl-item nxl-caption"><label>Operação</label></li>
+        <li class="nxl-item"><a href="/clients/" class="nxl-link"><span class="nxl-micon"><i class="feather-users" aria-hidden="true"></i></span><span class="nxl-mtext">Clientes</span></a></li>
+        <li class="nxl-item"><a href="/crm/" class="nxl-link"><span class="nxl-micon"><i class="feather-target" aria-hidden="true"></i></span><span class="nxl-mtext">Negociações</span></a></li>
+        <li class="nxl-item"><a href="/proposals/" class="nxl-link"><span class="nxl-micon"><i class="feather-file-text" aria-hidden="true"></i></span><span class="nxl-mtext">Propostas</span></a></li>
+        <li class="nxl-item"><a href="/policies/" class="nxl-link"><span class="nxl-micon"><i class="feather-shield" aria-hidden="true"></i></span><span class="nxl-mtext">Apólices</span></a></li>
+        <li class="nxl-item"><a href="/claims/" class="nxl-link"><span class="nxl-micon"><i class="feather-alert-circle" aria-hidden="true"></i></span><span class="nxl-mtext">Sinistros</span></a></li>
+        <li class="nxl-item"><a href="/renewals/" class="nxl-link"><span class="nxl-micon"><i class="feather-refresh-cw" aria-hidden="true"></i></span><span class="nxl-mtext">Renovações</span></a></li>
+
+        {% if user.role == 'owner' %}
+          <li class="nxl-item nxl-caption"><label>Gestão da corretora</label></li>
+          <li class="nxl-item"><a href="/insurers/" class="nxl-link"><span class="nxl-micon"><i class="feather-briefcase" aria-hidden="true"></i></span><span class="nxl-mtext">Seguradoras e ramos</span></a></li>
+          <li class="nxl-item"><a href="/partners/agents/" class="nxl-link"><span class="nxl-micon"><i class="feather-user-check" aria-hidden="true"></i></span><span class="nxl-mtext">Agentes e produtores</span></a></li>
+          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Comissões</span></a></li>
+          <li class="nxl-item"><a href="/reports/" class="nxl-link"><span class="nxl-micon"><i class="feather-bar-chart-2" aria-hidden="true"></i></span><span class="nxl-mtext">Relatórios</span></a></li>
+        {% elif user.role == 'agent' %}
+          <li class="nxl-item nxl-caption"><label>Minha equipe</label></li>
+          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Meus repasses</span></a></li>
+          <li class="nxl-item"><a href="/reports/" class="nxl-link"><span class="nxl-micon"><i class="feather-bar-chart-2" aria-hidden="true"></i></span><span class="nxl-mtext">Relatórios</span></a></li>
+        {% elif user.role == 'producer' %}
+          <li class="nxl-item nxl-caption"><label>Minha carteira</label></li>
+          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Minhas comissões</span></a></li>
+        {% endif %}
+
+        <li class="nxl-item nxl-caption"><label>Inteligência</label></li>
+        <li class="nxl-item"><a href="/ai/chat/" class="nxl-link"><span class="nxl-micon"><i class="feather-message-circle" aria-hidden="true"></i></span><span class="nxl-mtext">Chat com IA</span><span class="badge bg-soft-primary text-primary ms-auto scsi-nav-badge">IA</span></a></li>
+      </ul>
+    </div>
+    <div class="scsi-sidebar-footer">
+      <span class="scsi-sidebar-footer-icon"><i class="feather-lock" aria-hidden="true"></i></span>
+      <span><strong>Dados protegidos</strong><small>Ambiente da sua corretora</small></span>
+    </div>
+  </div>
+</nav>

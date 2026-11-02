@@ -1,0 +1,6 @@
+<div class="scsi-form-field {{ extra_classes }}">
+  {% if label %}<label class="form-label" for="{{ field_id }}">{{ label }}{% if required %}<span class="text-danger" aria-hidden="true"> *</span>{% endif %}</label>{% endif %}
+  <input class="form-control{% if has_error %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ name }}" type="{{ input_type|default:'text' }}" value="{{ value|default:'' }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if required %} required{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if has_error %} aria-invalid="true" aria-describedby="{{ field_id }}-error"{% endif %}>
+  {% if help_text %}<small class="form-text text-muted">{{ help_text }}</small>{% endif %}
+  {% if error_text %}<div class="invalid-feedback" id="{{ field_id }}-error" role="alert">{{ error_text }}</div>{% endif %}
+</div>

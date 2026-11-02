@@ -1,0 +1,9 @@
+{% if href %}
+  <a class="btn btn-{{ variant|default:'primary' }} {{ extra_classes }}" href="{{ href }}"{% if aria_label %} aria-label="{{ aria_label }}"{% endif %}>
+    {% if icon %}<i class="{{ icon }} me-1" aria-hidden="true"></i>{% endif %}{{ label }}
+  </a>
+{% else %}
+  <button class="btn btn-{{ variant|default:'primary' }} {{ extra_classes }}" type="{{ button_type|default:'button' }}"{% if aria_label %} aria-label="{{ aria_label }}"{% endif %}>
+    {% if icon %}<i class="{{ icon }} me-1" aria-hidden="true"></i>{% endif %}{{ label }}
+  </button>
+{% endif %}

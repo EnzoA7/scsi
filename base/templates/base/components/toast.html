@@ -1,0 +1,4 @@
+<div class="alert {% if variant == 'error' %}alert-danger{% else %}alert-{{ variant|default:'info' }}{% endif %} scsi-toast" role="status" data-scsi-toast>
+  <span>{{ message }}</span>
+  <button type="button" class="btn-close" data-toast-dismiss aria-label="Dispensar aviso"></button>
+</div>

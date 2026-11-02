@@ -1,0 +1,37 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Painel{% endblock %}
+{% block page_title %}Painel{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Painel</li>{% endblock %}
+
+{% block content %}
+  <section class="scsi-welcome-card card stretch stretch-full" aria-labelledby="welcome-title">
+    <div class="card-body">
+      <div class="scsi-welcome-copy">
+        <span class="badge bg-soft-primary text-primary mb-3">Seu espaço de trabalho</span>
+        <h2 id="welcome-title">Bem-vindo(a), {{ user.get_short_name }}.</h2>
+        <p>O ambiente da {{ user.brokerage.trade_name|default:user.brokerage.name }} está pronto. Aqui você poderá acompanhar a carteira e a rotina da corretora em um só lugar.</p>
+      </div>
+      <div class="scsi-welcome-art" aria-hidden="true"><i class="feather-layers"></i></div>
+    </div>
+  </section>
+
+  <div class="row g-3 g-xl-4 mt-1">
+    <div class="col-12 col-md-6 col-xxl-4">
+      {% include 'base/components/card.html' with icon='feather-users' title='Clientes' description='Cadastros e histórico da sua carteira em um só lugar.' status='Em breve' only %}
+    </div>
+    <div class="col-12 col-md-6 col-xxl-4">
+      {% include 'base/components/card.html' with icon='feather-shield' title='Apólices' description='Acompanhe vigências, coberturas e renovações.' status='Em breve' only %}
+    </div>
+    <div class="col-12 col-md-6 col-xxl-4">
+      {% include 'base/components/card.html' with icon='feather-bar-chart-2' title='Visão da corretora' description='Indicadores e relatórios para apoiar suas decisões.' status='Em breve' only %}
+    </div>
+  </div>
+
+  <section class="card stretch stretch-full scsi-next-steps" aria-labelledby="next-steps-title">
+    <div class="card-header"><h2 class="card-title" id="next-steps-title">Uma base pronta para crescer</h2></div>
+    <div class="card-body">
+      {% include 'base/components/empty_state.html' with icon='feather-check-circle' title='Tudo pronto para começar' description='O layout, a navegação e suas preferências já estão configurados. Os módulos de gestão serão habilitados nas próximas etapas de implementação.' only %}
+    </div>
+  </section>
+{% endblock %}

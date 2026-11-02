@@ -1,0 +1,11 @@
+{% if tabs %}
+  <nav class="scsi-tabs {{ extra_classes }}" aria-label="{{ aria_label|default:'Seções' }}">
+    <ul class="nav nav-tabs">
+      {% for tab in tabs %}
+        <li class="nav-item">
+          <a class="nav-link{% if tab.active %} active{% endif %}" href="{{ tab.href }}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

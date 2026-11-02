@@ -1,0 +1,170 @@
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body.scsi-app { min-width: 320px; min-height: 100vh; margin: 0; overflow-x: hidden; font-family: Inter, var(--bs-body-font-family), sans-serif; }
+body.scsi-app a { text-decoration: none; }
+body.scsi-app :focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+
+.scsi-app-shell { min-height: 100vh; }
+body.scsi-app .nxl-navigation { position: fixed; z-index: 1040; inset: 0 auto 0 0; width: min(280px, calc(100vw - 48px)); height: 100vh; transform: translateX(-105%); box-shadow: none; transition: width .25s ease, transform .25s ease; }
+body.scsi-app.scsi-sidebar-open .nxl-navigation { transform: translateX(0); box-shadow: 0 12px 32px rgb(15 23 42 / 22%); }
+body.scsi-app .nxl-navigation .navbar-wrapper { display: flex; height: 100%; flex-direction: column; }
+body.scsi-app .nxl-navigation .m-header { display: flex; min-height: 80px; align-items: center; padding: 0 24px; }
+.scsi-brand { display: inline-flex; min-width: 0; align-items: center; gap: 11px; color: inherit; font-size: 16px; font-weight: 700; }
+.scsi-brand:hover { color: var(--bs-primary); }
+.scsi-brand-mark { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 6px; background: var(--bs-primary); color: #fff; font-size: 18px; }
+.scsi-brand-name { letter-spacing: .02em; }
+body.scsi-app .nxl-navigation .navbar-content { min-height: 0; flex: 1; overflow: auto; padding-bottom: 12px; }
+body.scsi-app .nxl-navigation .nxl-navbar { padding-bottom: 0; }
+body.scsi-app .nxl-navigation .nxl-navbar .nxl-item > .nxl-link { min-height: 42px; }
+body.scsi-app .nxl-navigation .nxl-micon { flex: 0 0 22px; }
+body.scsi-app .nxl-navigation .nxl-mtext { min-width: 0; }
+.scsi-nav-badge { margin-left: auto; }
+.scsi-sidebar-footer { display: flex; align-items: center; gap: 10px; margin: 12px 16px 18px; padding: 12px; border: 1px solid var(--bs-border-color); border-radius: 6px; color: var(--bs-dark); }
+.scsi-sidebar-footer-icon { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 5px; background: var(--bs-soft-success, #e5f7ed); color: var(--bs-success); }
+.scsi-sidebar-footer strong, .scsi-sidebar-footer small { display: block; }
+.scsi-sidebar-footer strong { font-size: 11px; }
+.scsi-sidebar-footer small { margin-top: 2px; color: var(--bs-secondary); font-size: 10px; }
+
+body.scsi-app .nxl-header { position: fixed; z-index: 1030; top: 0; right: 0; left: 0; min-height: 80px; margin: 0; border-bottom: 1px solid var(--bs-border-color); background: var(--bs-white); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); transition: left .25s ease; }
+body.scsi-app .nxl-header .header-wrapper { display: flex; min-height: 80px; align-items: center; gap: 12px; padding: 0 12px; }
+.scsi-icon-button { display: inline-flex; width: 38px; height: 38px; flex: 0 0 38px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--bs-secondary); }
+.scsi-icon-button:hover { background: var(--bs-gray-100); color: var(--bs-primary); }
+.scsi-header-brokerage { max-width: min(36vw, 360px); color: var(--bs-secondary); font-size: 13px; }
+.scsi-user-summary { min-width: 0; padding: 0 4px; }
+.scsi-user-avatar { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; background: var(--bs-soft-primary, #e9efff); color: var(--bs-primary); font-size: 13px; font-weight: 700; }
+.scsi-user-copy { display: grid; min-width: 0; gap: 1px; }
+.scsi-user-copy strong { max-width: 150px; color: var(--bs-dark); font-size: 12px; font-weight: 600; }
+.scsi-user-copy small { color: var(--bs-secondary); font-size: 10px; }
+.scsi-logout-form { margin: 0; }
+.scsi-logout-form .btn { white-space: nowrap; }
+
+body.scsi-app .nxl-container { position: relative; top: 0; left: auto; width: 100%; min-height: 100vh; margin: 0; padding-top: 80px; transition: width .25s ease, margin-left .25s ease; }
+body.scsi-app .nxl-container .nxl-content { width: 100%; min-width: 0; }
+body.scsi-app .nxl-container .page-header { min-height: 64px; padding: 14px 16px; }
+body.scsi-app .page-header-title h1 { margin: 0; color: var(--bs-dark); font-size: 18px; font-weight: 600; }
+body.scsi-app .nxl-container .main-content { min-width: 0; padding: 4px 16px 20px; }
+.scsi-app-footer { padding: 14px 16px 18px; color: var(--bs-secondary); font-size: 11px; }
+.scsi-toast-stack { position: fixed; z-index: 1200; top: 92px; right: 20px; display: grid; width: min(390px, calc(100vw - 40px)); gap: 8px; }
+.scsi-toast { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; box-shadow: 0 .5rem 1rem rgb(40 60 80 / 14%); transition: opacity .18s ease, transform .18s ease; }
+.scsi-toast-dismissed { opacity: 0; transform: translateX(8px); }
+
+.scsi-welcome-card { overflow: hidden; border: 0; background: linear-gradient(110deg, #fff 0%, #f5f7ff 100%); }
+.scsi-welcome-card .card-body { position: relative; display: flex; min-height: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 18px; }
+.scsi-welcome-copy { position: relative; z-index: 1; max-width: 650px; }
+.scsi-welcome-copy h2 { margin: 0 0 9px; color: var(--bs-dark); font-size: clamp(22px, 3vw, 28px); font-weight: 600; letter-spacing: -.025em; }
+.scsi-welcome-copy p { max-width: 620px; margin: 0; color: var(--bs-secondary); font-size: 13px; line-height: 1.7; }
+.scsi-welcome-art { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; border-radius: 50%; background: rgb(52 84 209 / 9%); color: var(--bs-primary); font-size: 24px; }
+.scsi-summary-card { margin-bottom: 0; }
+.scsi-summary-card .card-body { min-height: 165px; padding: 20px; }
+.scsi-summary-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px; }
+.scsi-summary-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 6px; font-size: 18px; }
+.scsi-summary-title { margin: 0 0 6px; color: var(--bs-dark); font-size: 14px; font-weight: 600; }
+.scsi-summary-description { max-width: 300px; margin: 0; color: var(--bs-secondary); font-size: 12px; line-height: 1.6; }
+.scsi-next-steps { margin-top: 20px; }
+.scsi-next-steps .card-title { margin: 0; font-size: 14px; font-weight: 600; }
+.scsi-next-steps .card-body { color: var(--bs-secondary); font-size: 13px; line-height: 1.65; }
+.scsi-empty-state { display: grid; justify-items: center; gap: 8px; padding: 24px 16px; text-align: center; }
+.scsi-empty-state-icon { display: grid; width: 42px; height: 42px; margin-bottom: 4px; place-items: center; border-radius: 50%; background: var(--bs-soft-primary, #e9efff); color: var(--bs-primary); font-size: 18px; }
+.scsi-empty-state h2 { margin: 0; color: var(--bs-dark); font-size: 14px; font-weight: 600; }
+.scsi-empty-state p { max-width: 560px; margin: 0; color: var(--bs-secondary); font-size: 12px; }
+.scsi-form-field { display: grid; min-width: 0; gap: 6px; }
+.scsi-form-field .form-label { margin: 0; color: var(--bs-dark); font-size: 12px; font-weight: 600; }
+.scsi-tabs .nav-link { font-size: 13px; }
+.scsi-table-wrap { border: 1px solid var(--bs-border-color); border-radius: 5px; }
+.scsi-table-wrap .table { min-width: 520px; }
+.scsi-table-wrap th { color: var(--bs-secondary); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.scsi-modal { width: min(520px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid var(--bs-border-color); border-radius: 8px; background: var(--bs-white); color: var(--bs-body-color); box-shadow: 0 1rem 3rem rgb(0 0 0 / 20%); }
+.scsi-modal::backdrop { background: rgb(15 23 42 / 48%); }
+.scsi-modal-header, .scsi-modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; }
+.scsi-modal-header { border-bottom: 1px solid var(--bs-border-color); }
+.scsi-modal-header h2 { margin: 0; color: var(--bs-dark); font-size: 16px; font-weight: 600; }
+.scsi-modal-body { padding: 20px; color: var(--bs-secondary); font-size: 13px; line-height: 1.6; }
+.scsi-modal-footer { justify-content: flex-end; border-top: 1px solid var(--bs-border-color); }
+.scsi-skeleton { height: 14px; overflow: hidden; border-radius: 4px; background: var(--bs-gray-200); }
+.scsi-skeleton::after { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 58%), transparent); content: ''; animation: scsi-skeleton 1.4s ease-in-out infinite; }
+@keyframes scsi-skeleton { from { transform: translateX(-120%); } to { transform: translateX(280%); } }
+.scsi-sidebar-backdrop { display: none; }
+body.scsi-app.scsi-sidebar-open .scsi-sidebar-backdrop { position: fixed; z-index: 1035; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: rgb(15 23 42 / 45%); }
+
+@media (min-width: 576px) {
+  body.scsi-app .nxl-header .header-wrapper { padding-right: 20px; padding-left: 20px; }
+  body.scsi-app .nxl-container .page-header { min-height: 74px; padding: 16px 24px; }
+  body.scsi-app .nxl-container .main-content { padding: 4px 24px 28px; }
+  .scsi-app-footer { padding: 18px 24px 22px; }
+  .scsi-welcome-card .card-body { min-height: 180px; padding: 26px 28px; }
+  .scsi-welcome-art { width: 90px; height: 90px; flex-basis: 90px; font-size: 38px; }
+}
+
+@media (min-width: 992px) {
+  body.scsi-app .nxl-navigation { width: var(--scsi-sidebar-width, 250px); transform: none; box-shadow: none; }
+  body.scsi-app .nxl-header { left: var(--scsi-sidebar-width, 250px); }
+  body.scsi-app .nxl-header .header-wrapper { padding-right: 28px; padding-left: 28px; }
+  body.scsi-app .nxl-container { width: calc(100% - var(--scsi-sidebar-width, 250px)); margin-left: var(--scsi-sidebar-width, 250px); }
+  body.scsi-app .nxl-container .page-header { padding-right: 30px; padding-left: 30px; }
+  body.scsi-app .nxl-container .main-content { padding-right: 30px; padding-left: 30px; }
+  .scsi-app-footer { padding-right: 30px; padding-left: 30px; }
+  .scsi-welcome-card .card-body { min-height: 205px; padding: 28px 32px; }
+  .scsi-welcome-art { width: 116px; height: 116px; flex-basis: 116px; font-size: 46px; }
+
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation { width: 76px; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .m-header { justify-content: center; padding: 0 12px; }
+  body.scsi-app.scsi-sidebar-collapsed .scsi-brand-name,
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .nxl-caption,
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .scsi-nav-badge,
+  body.scsi-app.scsi-sidebar-collapsed .scsi-sidebar-footer > span:last-child { display: none; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .nxl-mtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .nxl-link { justify-content: center; padding-right: 8px; padding-left: 8px; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-navigation .nxl-micon { margin: 0; }
+  body.scsi-app.scsi-sidebar-collapsed .scsi-sidebar-footer { justify-content: center; margin-right: 14px; margin-left: 14px; padding: 8px; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-header { left: 76px; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-container { width: calc(100% - 76px); margin-left: 76px; }
+}
+
+html.app-skin-dark body.scsi-app .nxl-header { border-color: #1b2436; background: #0f172a; }
+html.app-skin-dark body.scsi-app .nxl-header .scsi-user-copy strong,
+html.app-skin-dark body.scsi-app .page-header-title h1,
+html.app-skin-dark .scsi-welcome-copy h2,
+html.app-skin-dark .scsi-summary-title,
+html.app-skin-dark .scsi-next-steps .card-title,
+html.app-skin-dark .scsi-modal-header h2 { color: #f8fafc; }
+html.app-skin-dark .scsi-empty-state h2,
+html.app-skin-dark .scsi-form-field .form-label { color: #f8fafc; }
+html.app-skin-dark .scsi-header-brokerage,
+html.app-skin-dark .scsi-user-copy small,
+html.app-skin-dark .scsi-app-footer,
+html.app-skin-dark .scsi-summary-description,
+html.app-skin-dark .scsi-next-steps .card-body { color: #b1b4c0; }
+html.app-skin-dark .scsi-icon-button:hover { background: #1b2436; }
+html.app-skin-dark .scsi-user-avatar { background: #26345c; color: #b9caff; }
+html.app-skin-dark .scsi-sidebar-footer { border-color: #263248; color: #e9ecef; }
+html.app-skin-dark .scsi-sidebar-footer small { color: #b1b4c0; }
+html.app-skin-dark .scsi-welcome-card { background: linear-gradient(110deg, #151d30 0%, #1b2540 100%); }
+html.app-skin-dark .scsi-welcome-copy p { color: #b1b4c0; }
+html.app-skin-dark .scsi-welcome-art { background: rgb(155 184 255 / 12%); color: #9bb8ff; }
+html.app-skin-dark .scsi-modal { border-color: #263248; background: #151d30; color: #e9ecef; }
+html.app-skin-dark .scsi-modal-header,
+html.app-skin-dark .scsi-modal-footer { border-color: #263248; }
+html.app-skin-dark .scsi-modal-body { color: #b1b4c0; }
+html.app-skin-dark .scsi-empty-state p { color: #b1b4c0; }
+html.app-skin-dark .scsi-skeleton { background: #263248; }
+
+@media (max-width: 991.98px) {
+  body.scsi-app.scsi-sidebar-collapsed .nxl-container { width: 100%; margin-left: 0; }
+  body.scsi-app.scsi-sidebar-collapsed .nxl-header { left: 0; }
+}
+@media (max-width: 575.98px) {
+  body.scsi-app .nxl-header .header-wrapper { padding: 0 12px; }
+  .scsi-header-brokerage { max-width: 34vw; font-size: 11px; }
+  .scsi-user-summary { display: none !important; }
+  body.scsi-app .nxl-container .page-header { min-height: 64px; padding: 14px 16px; }
+  body.scsi-app .nxl-container .page-header .breadcrumb { display: none; }
+  body.scsi-app .nxl-container .main-content { padding: 4px 16px 20px; }
+  .scsi-app-footer { padding: 14px 16px 18px; }
+  .scsi-welcome-card .card-body { min-height: 0; padding: 22px 18px; }
+  .scsi-welcome-art { width: 54px; height: 54px; flex-basis: 54px; font-size: 24px; }
+  .scsi-summary-card .card-body { min-height: 140px; }
+  .scsi-toast-stack { top: 84px; right: 12px; width: calc(100vw - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

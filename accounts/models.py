@@ -53,6 +53,10 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         AGENT = 'agent', _('Agente')
         PRODUCER = 'producer', _('Produtor')
 
+    class ThemePreference(models.TextChoices):
+        LIGHT = 'light', _('Claro')
+        DARK = 'dark', _('Escuro')
+
     email = models.EmailField('email', unique=True)
     full_name = models.CharField('nome completo', max_length=150)
     brokerage = models.ForeignKey(
@@ -65,6 +69,12 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     )
     role = models.CharField(
         'papel', max_length=10, choices=Role.choices, default=Role.OWNER
+    )
+    theme_preference = models.CharField(
+        'tema da interface',
+        max_length=5,
+        choices=ThemePreference.choices,
+        default=ThemePreference.LIGHT,
     )
     is_active = models.BooleanField('ativo', default=True)
     is_staff = models.BooleanField('acesso ao admin', default=False)
