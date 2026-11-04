@@ -1,0 +1,19 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Editar cliente{% else %}Novo cliente{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Editar cliente{% else %}Novo cliente{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'clients:list' %}">Clientes</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar{% else %}Novo cadastro{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados cadastrais</h2></div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="card-body">{% include 'base/components/django_form_fields.html' %}</div>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <a class="btn btn-light" href="{% if object %}{% url 'clients:detail' object.pk %}{% else %}{% url 'clients:list' %}{% endif %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar cliente</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

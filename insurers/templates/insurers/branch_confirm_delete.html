@@ -1,0 +1,10 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Excluir ramo{% endblock %}
+{% block page_title %}Excluir ramo{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'branches:list' %}">Ramos</a></li><li class="breadcrumb-item" aria-current="page">Excluir</li>{% endblock %}
+
+{% block content %}<section class="card stretch stretch-full"><div class="card-body"><div class="scsi-delete-confirmation">
+  <span class="scsi-delete-icon" aria-hidden="true"><i class="feather-alert-triangle"></i></span><h2>Excluir {{ object.name }}?</h2><p>Ramos vinculados a propostas ou apólices não podem ser removidos.</p>
+  <form method="post" class="d-flex flex-wrap justify-content-center gap-2">{% csrf_token %}<a class="btn btn-light" href="{% url 'branches:list' %}">Cancelar</a><button class="btn btn-danger" type="submit"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir ramo</button></form>
+</div></div></section>{% endblock %}

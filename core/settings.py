@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts.apps.AccountsConfig',
+    'insurers.apps.InsurersConfig',
+    'clients.apps.ClientsConfig',
     'dj_control_room_base',
     'dj_celery_panel',
     'core.apps.CoreConfig',

@@ -18,7 +18,8 @@
 
   <div class="row g-3 g-xl-4 mt-1">
     <div class="col-12 col-md-6 col-xxl-4">
-      {% include 'base/components/card.html' with icon='feather-users' title='Clientes' description='Cadastros e histórico da sua carteira em um só lugar.' status='Em breve' only %}
+      {% url 'clients:list' as clients_list_url %}
+      {% include 'base/components/card.html' with icon='feather-users' title='Clientes' description='Cadastros e histórico da sua carteira em um só lugar.' status='Acessar' href=clients_list_url only %}
     </div>
     <div class="col-12 col-md-6 col-xxl-4">
       {% include 'base/components/card.html' with icon='feather-shield' title='Apólices' description='Acompanhe vigências, coberturas e renovações.' status='Em breve' only %}

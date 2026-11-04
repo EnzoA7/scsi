@@ -1,0 +1,14 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Editar seguradora{% else %}Nova seguradora{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Editar seguradora{% else %}Nova seguradora{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'insurers:company_list' %}">Seguradoras</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar{% else %}Novo cadastro{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados da seguradora</h2></div>
+    <form method="post" novalidate>{% csrf_token %}<div class="card-body">{% include 'base/components/django_form_fields.html' %}</div>
+      <div class="card-footer d-flex justify-content-end gap-2"><a class="btn btn-light" href="{% url 'insurers:company_list' %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar seguradora</button></div>
+    </form>
+  </section>
+{% endblock %}

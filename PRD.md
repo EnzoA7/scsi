@@ -1634,12 +1634,12 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 5 — Catálogos e clientes
 
-- [ ] Criar app `insurers` com models `InsuranceCompany` e `Branch` (tenant FK, created_at/updated_at)
-- [ ] Implementar CRUDs CBV de seguradoras com busca e filtros
-- [ ] Implementar CRUDs CBV de ramos com busca e ativação/inativação
-- [ ] Criar app `clients` com model `Client` (tipos, documentos, contato, endereço, `ai_summary` blank)
-- [ ] Implementar CRUD de clientes com busca/filtros e tela de detalhes
-- [ ] Registrar todos os models no admin com `TenantModelAdmin` (escopo do tenant + `list_filter`)
+- [X] Criar app `insurers` com models `InsuranceCompany` e `Branch` (tenant FK, created_at/updated_at)
+- [X] Implementar CRUDs CBV de seguradoras com busca e filtros
+- [X] Implementar CRUDs CBV de ramos com busca e ativação/inativação
+- [X] Criar app `clients` com model `Client` (tipos, documentos, contato, endereço, `ai_summary` blank)
+- [X] Implementar CRUD de clientes com busca/filtros e tela de detalhes
+- [X] Registrar todos os models no admin com `TenantModelAdmin` (escopo do tenant + `list_filter`)
 
 ### Sprint 6 — Propostas, itens cobertos e apólices
 

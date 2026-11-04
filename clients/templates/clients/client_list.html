@@ -1,0 +1,66 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Clientes</li>{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'clients:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo cliente</a>
+{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Carteira de clientes</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} cadastro{{ page_obj.paginator.count|pluralize:'s' }} na sua carteira.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar clientes">
+        <label class="visually-hidden" for="client-search">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span>
+          <input class="form-control" id="client-search" name="q" type="search" value="{{ query }}" placeholder="Nome, documento, email ou telefone">
+        </div>
+        <label class="visually-hidden" for="client-type">Tipo de cliente</label>
+        <select class="form-select" id="client-type" name="type">
+          <option value="">Todos os tipos</option>
+          {% for value, label in client_type_choices %}<option value="{{ value }}"{% if selected_type == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_type %}<a class="btn btn-light" href="{% url 'clients:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if clients %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Cliente</th><th scope="col">Tipo</th><th scope="col">Documento</th><th scope="col">Contato</th><th scope="col">Responsável</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>
+            {% for client in clients %}
+              <tr>
+                <td><a class="fw-semibold text-dark" href="{% url 'clients:detail' client.pk %}">{{ client.name }}</a></td>
+                <td><span class="badge bg-gray-200 text-dark">{{ client.get_client_type_display }}</span></td>
+                <td>{{ client.document|default:'—' }}</td>
+                <td><span class="d-block">{{ client.email|default:'—' }}</span><small class="text-muted">{{ client.phone }}</small></td>
+                <td>{{ client.created_by.get_short_name|default:'—' }}</td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-light-brand" href="{% url 'clients:detail' client.pk %}" aria-label="Ver {{ client.name }}">Ver</a>
+                  {% if user.brokerage_id %}
+                    {% if user.role == 'owner' or client.created_by_id == user.pk %}
+                      <a class="btn btn-sm btn-light" href="{% url 'clients:update' client.pk %}" aria-label="Editar {{ client.name }}"><i class="feather-edit-2" aria-hidden="true"></i></a>
+                      <a class="btn btn-sm btn-light text-danger" href="{% url 'clients:delete' client.pk %}" aria-label="Excluir {{ client.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include 'clients/partials/pagination.html' %}
+    {% else %}
+      <div class="card-body">
+        {% if query or selected_type %}
+          {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum cliente encontrado' description='Ajuste os termos da busca ou remova os filtros para tentar novamente.' only %}
+        {% else %}
+          {% include 'base/components/empty_state.html' with icon='feather-users' title='Sua carteira está vazia' description='Cadastre o primeiro cliente para começar a organizar os relacionamentos da corretora.' action_url=clients_create_url action_label='Cadastrar cliente' action_icon='feather-plus' only %}
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

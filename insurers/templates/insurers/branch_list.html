@@ -1,0 +1,55 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Ramos de seguro{% endblock %}
+{% block page_title %}Ramos de seguro{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'insurers:company_list' %}">Seguradoras</a></li><li class="breadcrumb-item" aria-current="page">Ramos</li>{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-light-brand" href="{% url 'insurers:company_list' %}"><i class="feather-briefcase me-1" aria-hidden="true"></i>Seguradoras</a>
+  {% if can_manage %}<a class="btn btn-primary" href="{% url 'branches:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo ramo</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Ramos de seguro</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} ramo{{ page_obj.paginator.count|pluralize:'s' }} na corretora.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar ramos">
+        <label class="visually-hidden" for="branch-search">Buscar</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="branch-search" type="search" name="q" value="{{ query }}" placeholder="Nome ou descrição do ramo"></div>
+        <label class="visually-hidden" for="branch-status">Situação</label>
+        <select class="form-select" id="branch-status" name="status"><option value="">Todos</option><option value="active"{% if status == 'active' %} selected{% endif %}>Ativos</option><option value="inactive"{% if status == 'inactive' %} selected{% endif %}>Inativos</option></select>
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or status %}<a class="btn btn-light" href="{% url 'branches:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if branches %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Ramo</th><th scope="col">Descrição</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>{% for branch in branches %}
+            <tr>
+              <td class="fw-semibold text-dark">{{ branch.name }}</td>
+              <td>{{ branch.description|default:'—'|truncatechars:100 }}</td>
+              <td>{% if branch.is_active %}<span class="badge bg-soft-success text-success">Ativo</span>{% else %}<span class="badge bg-gray-200 text-dark">Inativo</span>{% endif %}</td>
+              <td class="text-end text-nowrap">
+                {% if can_manage %}
+                  <a class="btn btn-sm btn-light" href="{% url 'branches:update' branch.pk %}" aria-label="Editar {{ branch.name }}"><i class="feather-edit-2" aria-hidden="true"></i></a>
+                  <form class="d-inline" method="post" action="{% url 'branches:toggle' branch.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light-brand" type="submit">{% if branch.is_active %}Inativar{% else %}Ativar{% endif %}</button></form>
+                  <a class="btn btn-sm btn-light text-danger" href="{% url 'branches:delete' branch.pk %}" aria-label="Excluir {{ branch.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a>
+                {% else %}<span class="text-muted fs-12">Somente leitura</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% include 'insurers/partials/pagination.html' with pagination_label='ramos' %}
+    {% else %}
+      <div class="card-body">{% if query or status %}
+        {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum ramo encontrado' description='Ajuste a busca ou os filtros para ver outros resultados.' only %}
+      {% elif can_manage %}
+        {% include 'base/components/empty_state.html' with icon='feather-layers' title='Nenhum ramo cadastrado' description='Crie o catálogo de segmentos usado pela corretora.' action_url=branch_create_url action_label='Cadastrar ramo' action_icon='feather-plus' only %}
+      {% else %}
+        {% include 'base/components/empty_state.html' with icon='feather-layers' title='Catálogo ainda vazio' description='Os ramos cadastrados pela corretora aparecerão aqui.' only %}
+      {% endif %}</div>
+    {% endif %}
+  </section>
+{% endblock %}

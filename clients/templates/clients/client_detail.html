@@ -1,0 +1,50 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ client.name }}{% endblock %}
+{% block page_title %}Detalhes do cliente{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'clients:list' %}">Clientes</a></li><li class="breadcrumb-item" aria-current="page">{{ client.name }}</li>{% endblock %}
+{% block page_actions %}
+  {% if can_edit %}<a class="btn btn-primary" href="{% url 'clients:update' client.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <section class="card stretch stretch-full">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div><h2 class="card-title mb-1">{{ client.name }}</h2><span class="badge bg-gray-200 text-dark">{{ client.get_client_type_display }}</span></div>
+          {% if can_edit %}<a class="btn btn-sm btn-light text-danger" href="{% url 'clients:delete' client.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}
+        </div>
+        <div class="card-body">
+          <dl class="scsi-detail-grid">
+            <div><dt>CPF / CNPJ</dt><dd>{{ client.document|default:'Não informado' }}</dd></div>
+            <div><dt>Email</dt><dd>{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% else %}Não informado{% endif %}</dd></div>
+            <div><dt>Telefone</dt><dd>{% if client.phone %}<a href="tel:{{ client.phone }}">{{ client.phone }}</a>{% else %}Não informado{% endif %}</dd></div>
+            <div><dt>Data de nascimento</dt><dd>{{ client.birthdate|date:'d/m/Y'|default:'Não informada' }}</dd></div>
+            <div class="scsi-detail-wide"><dt>Endereço</dt><dd>{{ client.address|linebreaksbr|default:'Não informado' }}</dd></div>
+            <div class="scsi-detail-wide"><dt>Observações</dt><dd>{{ client.notes|linebreaksbr|default:'Nenhuma observação.' }}</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="card stretch stretch-full mt-3">
+        <div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div>
+        <div class="card-body">
+          {% if client.ai_summary %}<div class="scsi-ai-summary">{{ client.ai_summary|linebreaksbr }}</div>
+          {% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='Quando a análise inteligente estiver habilitada, o resumo do cliente aparecerá aqui.' only %}{% endif %}
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-4">
+      <section class="card stretch stretch-full">
+        <div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div>
+        <div class="card-body">
+          <dl class="scsi-detail-stack">
+            <div><dt>Cadastrado por</dt><dd>{{ client.created_by.get_full_name|default:'—' }}</dd></div>
+            <div><dt>Cadastrado em</dt><dd>{{ client.created_at|date:'d/m/Y H:i' }}</dd></div>
+            <div><dt>Última atualização</dt><dd>{{ client.updated_at|date:'d/m/Y H:i' }}</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}

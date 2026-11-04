@@ -1,0 +1,13 @@
+<div class="row g-3">
+  {% for field in form %}
+    <div class="{% if field.name == 'address' or field.name == 'notes' or field.name == 'description' %}col-12{% else %}col-12 col-md-6{% endif %} scsi-form-field">
+      <label class="form-label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="text-danger" aria-hidden="true"> *</span>{% endif %}
+      </label>
+      {{ field }}
+      {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  {% for error in form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0" role="alert">{{ error }}</div></div>{% endfor %}
+</div>
