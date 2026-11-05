@@ -1,3 +1,5 @@
+"""List, detail, and lifecycle views for tenant-scoped insurance policies."""
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -15,16 +17,20 @@ from .models import Policy
 
 
 def _editable_by(user, record):
+    """Return whether the user may edit or delete the supplied record."""
     return user.is_superuser or user.role == 'owner' or record.created_by_id == user.pk
 
 
 class PolicyListView(LoginRequiredMixin, ListView):
+    """Search and filter policies visible to the current user."""
+
     model = Policy
     template_name = 'policies/policy_list.html'
     context_object_name = 'policies'
     paginate_by = 25
 
     def get_queryset(self):
+        """Filter tenant policies by the submitted search criteria."""
         queryset = Policy.objects.for_user(self.request.user).select_related(
             'proposal', 'client', 'insurance_company', 'branch', 'created_by'
         )
@@ -55,6 +61,7 @@ class PolicyListView(LoginRequiredMixin, ListView):
         return queryset
 
     def get_context_data(self, **kwargs):
+        """Provide filter state and tenant-visible related choices."""
         context = super().get_context_data(**kwargs)
         context.update({
             'query': self.request.GET.get('q', '').strip(),
@@ -72,16 +79,20 @@ class PolicyListView(LoginRequiredMixin, ListView):
 
 
 class PolicyFormMixin:
+    """Share policy form setup and brokerage ownership across write views."""
+
     model = Policy
     form_class = PolicyForm
     template_name = 'policies/policy_form.html'
 
     def get_form_kwargs(self):
+        """Pass the signed-in user to the form for tenant-scoped choices."""
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
         return kwargs
 
     def form_valid(self, form):
+        """Bind the policy to its brokerage and record its creator."""
         if not self.request.user.brokerage_id:
             raise PermissionDenied
         form.instance.brokerage = self.request.user.brokerage
@@ -92,29 +103,39 @@ class PolicyFormMixin:
         return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
+        """Return the detail page for the saved policy."""
         return reverse('policies:detail', kwargs={'pk': self.object.pk})
 
 
 class PolicyCreateView(LoginRequiredMixin, PolicyFormMixin, CreateView):
+    """Create a policy for the current user's brokerage."""
+
     pass
 
 
 class PolicyUpdateView(LoginRequiredMixin, PolicyFormMixin, UpdateView):
+    """Update a policy visible to the signed-in user."""
+
     def get_queryset(self):
+        """Restrict updates to policies visible to the signed-in user."""
         return Policy.objects.for_user(self.request.user)
 
 
 class PolicyDetailView(LoginRequiredMixin, DetailView):
+    """Display a policy and calculate whether the user can manage it."""
+
     model = Policy
     template_name = 'policies/policy_detail.html'
     context_object_name = 'policy'
 
     def get_queryset(self):
+        """Load the policy and related data within the user's scope."""
         return Policy.objects.for_user(self.request.user).select_related(
             'proposal', 'client', 'insurance_company', 'branch', 'created_by'
         ).prefetch_related('covered_items__coverages')
 
     def get_context_data(self, **kwargs):
+        """Provide edit and delete capabilities for the current policy."""
         context = super().get_context_data(**kwargs)
         context['can_edit'] = _editable_by(self.request.user, self.object)
         context['can_delete'] = _editable_by(self.request.user, self.object)
@@ -122,14 +143,18 @@ class PolicyDetailView(LoginRequiredMixin, DetailView):
 
 
 class PolicyDeleteView(LoginRequiredMixin, DeleteView):
+    """Delete a policy while preserving proposal status consistency."""
+
     model = Policy
     template_name = 'policies/policy_confirm_delete.html'
     success_url = reverse_lazy('policies:list')
 
     def get_queryset(self):
+        """Restrict deletion to policies visible to the signed-in user."""
         return Policy.objects.for_user(self.request.user)
 
     def post(self, request, *args, **kwargs):
+        """Report protected deletion failures without deleting the policy."""
         self.object = self.get_object()
         try:
             return super().post(request, *args, **kwargs)
@@ -138,6 +163,7 @@ class PolicyDeleteView(LoginRequiredMixin, DeleteView):
             return redirect('policies:detail', pk=self.object.pk)
 
     def form_valid(self, form):
+        """Restore the source proposal to approved after policy deletion."""
         proposal = self.object.proposal if self.object.proposal_id else None
         response = super().form_valid(form)
         if proposal:

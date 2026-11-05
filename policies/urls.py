@@ -1,3 +1,5 @@
+"""URL routes for policy search, details, and lifecycle actions."""
+
 from django.urls import path
 
 from . import views

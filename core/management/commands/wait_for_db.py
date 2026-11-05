@@ -1,3 +1,5 @@
+"""Wait for the configured database to accept connections."""
+
 import time
 
 from django.core.management.base import BaseCommand, CommandError
@@ -6,9 +8,12 @@ from django.db.utils import InterfaceError, OperationalError
 
 
 class Command(BaseCommand):
+    """Retry database connections until success or the timeout expires."""
+
     help = 'Aguarda o PostgreSQL ficar disponível até atingir o prazo limite.'
 
     def add_arguments(self, parser):
+        """Define the maximum wait and delay between connection attempts."""
         parser.add_argument(
             '--timeout',
             type=float,
@@ -23,6 +28,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        """Wait for PostgreSQL or report an error when the timeout expires."""
         timeout = options['timeout']
         interval = options['interval']
         if timeout < 0:
@@ -35,6 +41,7 @@ class Command(BaseCommand):
         last_error = None
 
         while True:
+            # A monotonic deadline is unaffected by wall-clock adjustments.
             try:
                 connection.ensure_connection()
             except (InterfaceError, OperationalError) as exc:

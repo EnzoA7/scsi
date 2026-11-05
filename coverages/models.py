@@ -1,3 +1,5 @@
+"""Covered items and coverage models with tenant and parent-record checks."""
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -8,7 +10,10 @@ from base.models import TenantModel, TenantQuerySet
 
 
 class CoveredItemQuerySet(TenantQuerySet):
+    """Scope covered items to the brokerage and creating user."""
+
     def for_user(self, user):
+        """Return items attached to records visible to the user."""
         queryset = super().for_user(user)
         if not getattr(user, 'is_authenticated', False):
             return queryset.none()
@@ -20,12 +25,18 @@ class CoveredItemQuerySet(TenantQuerySet):
 
 
 class CoveredItemManager(models.Manager.from_queryset(CoveredItemQuerySet)):
+    """Expose covered-item visibility filtering on the model manager."""
+
     def for_user(self, user):
+        """Delegate covered-item visibility filtering to its queryset."""
         return self.get_queryset().for_user(user)
 
 
 class CoverageQuerySet(TenantQuerySet):
+    """Scope coverage queries to visible parent items."""
+
     def for_user(self, user):
+        """Return coverages attached to items visible to the current user."""
         queryset = super().for_user(user)
         if not getattr(user, 'is_authenticated', False):
             return queryset.none()
@@ -38,12 +49,19 @@ class CoverageQuerySet(TenantQuerySet):
 
 
 class CoverageManager(models.Manager.from_queryset(CoverageQuerySet)):
+    """Expose coverage visibility filtering on the model manager."""
+
     def for_user(self, user):
+        """Delegate coverage visibility filtering to its queryset."""
         return self.get_queryset().for_user(user)
 
 
 class CoveredItem(TenantModel):
+    """Insured asset attached to exactly one proposal or policy."""
+
     class Type(models.TextChoices):
+        """Supported categories of insured assets."""
+
         VEHICLE = 'vehicle', _('Veículo')
         REAL_ESTATE = 'real_estate', _('Imóvel')
         FLEET = 'fleet', _('Frota')
@@ -102,6 +120,7 @@ class CoveredItem(TenantModel):
         ]
 
     def clean(self):
+        """Enforce a single parent record and matching brokerage ownership."""
         super().clean()
         proposal = self._state.fields_cache.get('proposal')
         policy = self._state.fields_cache.get('policy')
@@ -124,14 +143,18 @@ class CoveredItem(TenantModel):
             )
 
     def save(self, *args, **kwargs):
+        """Validate the item's parent and tenant before persisting it."""
         self.full_clean()
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the item's title for display."""
         return self.title
 
 
 class Coverage(TenantModel):
+    """Coverage limit and description associated with an insured item."""
+
     covered_item = models.ForeignKey(
         CoveredItem,
         on_delete=models.CASCADE,
@@ -157,6 +180,7 @@ class Coverage(TenantModel):
         indexes = [models.Index(fields=('brokerage', 'covered_item'))]
 
     def clean(self):
+        """Ensure the covered item belongs to the same brokerage."""
         super().clean()
         if (
             self.covered_item_id
@@ -168,8 +192,10 @@ class Coverage(TenantModel):
             )
 
     def save(self, *args, **kwargs):
+        """Validate brokerage ownership before persisting the coverage."""
         self.full_clean()
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the coverage name for display."""
         return self.name

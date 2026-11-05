@@ -1,3 +1,5 @@
+"""Forms for account authentication and brokerage onboarding."""
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
@@ -15,6 +17,7 @@ class EmailAuthenticationForm(AuthenticationForm):
     """Django's native credentials form with an email-appropriate input."""
 
     def __init__(self, request=None, *args, **kwargs):
+        """Configure the authentication form to accept an email address."""
         super().__init__(request, *args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
@@ -29,6 +32,8 @@ class EmailAuthenticationForm(AuthenticationForm):
 
 
 class SignupForm(forms.Form):
+    """Validate signup data and create a brokerage with its owner account."""
+
     full_name = forms.CharField(
         label='Seu nome completo',
         max_length=150,
@@ -78,23 +83,28 @@ class SignupForm(forms.Form):
     )
 
     def __init__(self, *args, **kwargs):
+        """Apply shared input styling to every signup field."""
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
 
     def clean_full_name(self):
+        """Trim whitespace around the submitted full name."""
         return self.cleaned_data['full_name'].strip()
 
     def clean_email(self):
+        """Normalize the email and reject an existing account address."""
         email = User.objects.normalize_email(self.cleaned_data['email'])
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError('Já existe uma conta com este email.')
         return email
 
     def clean_brokerage_name(self):
+        """Trim whitespace around the submitted brokerage legal name."""
         return self.cleaned_data['brokerage_name'].strip()
 
     def clean_brokerage_cnpj(self):
+        """Normalize the brokerage CNPJ and check its uniqueness."""
         cnpj = normalize_cnpj(self.cleaned_data['brokerage_cnpj'])
         validate_cnpj(cnpj)
         if Brokerage.objects.filter(cnpj=cnpj).exists():
@@ -104,6 +114,7 @@ class SignupForm(forms.Form):
         return cnpj
 
     def clean(self):
+        """Validate password confirmation and apply Django password rules."""
         cleaned_data = super().clean()
         password1 = cleaned_data.get('password1')
         password2 = cleaned_data.get('password2')
@@ -126,6 +137,7 @@ class SignupForm(forms.Form):
 
     @transaction.atomic
     def save(self):
+        """Create the brokerage and owner together or roll back both."""
         if not self.is_valid():
             raise ValueError(
                 'Não é possível criar uma conta com um formulário inválido.'

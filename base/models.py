@@ -1,3 +1,5 @@
+"""Abstract timestamped and tenant-scoped models and query helpers."""
+
 from django.db import models
 
 
@@ -5,6 +7,7 @@ class TenantQuerySet(models.QuerySet):
     """Queryset helpers for shared-schema tenant isolation."""
 
     def for_user(self, user):
+        """Return only records belonging to the user's brokerage."""
         if not getattr(user, 'is_authenticated', False):
             return self.none()
 
@@ -20,6 +23,7 @@ class TenantManager(models.Manager.from_queryset(TenantQuerySet)):
     """Default manager exposing an explicit per-user tenant filter."""
 
     def for_user(self, user):
+        """Expose the tenant-filtered queryset through the model manager."""
         return self.get_queryset().for_user(user)
 
 

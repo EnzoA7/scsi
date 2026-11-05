@@ -1,3 +1,5 @@
+"""Public health and landing endpoints plus authenticated workspace views."""
+
 from django.contrib.auth.decorators import login_not_required, login_required
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
@@ -7,9 +9,10 @@ from django.views.generic import TemplateView
 
 @method_decorator(login_not_required, name='dispatch')
 class HealthView(View):
-    """Health check público e leve, sem acesso ao banco de dados."""
+    """Provide a lightweight public health check without database access."""
 
     def get(self, request):
+        """Return a lightweight status without querying the database."""
         return JsonResponse({'status': 'ok'})
 
 
@@ -31,6 +34,7 @@ class ThemePreferenceView(View):
     """Persist the current user's light/dark interface preference."""
 
     def post(self, request):
+        """Validate and persist the user's interface theme preference."""
         theme = request.POST.get('theme')
         if theme not in ('light', 'dark'):
             return JsonResponse(

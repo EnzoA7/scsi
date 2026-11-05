@@ -1,3 +1,5 @@
+"""Proposal records, tenant-aware visibility, and commission calculations."""
+
 import uuid
 from decimal import Decimal
 
@@ -11,7 +13,10 @@ from base.models import TenantModel, TenantQuerySet
 
 
 class ProposalQuerySet(TenantQuerySet):
+    """Scope proposal records by brokerage and creator role."""
+
     def for_user(self, user):
+        """Return all tenant proposals to owners and own proposals to staff."""
         queryset = super().for_user(user)
         if not getattr(user, 'is_authenticated', False):
             return queryset.none()
@@ -21,12 +26,19 @@ class ProposalQuerySet(TenantQuerySet):
 
 
 class ProposalManager(models.Manager.from_queryset(ProposalQuerySet)):
+    """Expose proposal visibility filtering through the model manager."""
+
     def for_user(self, user):
+        """Delegate proposal visibility filtering to its queryset."""
         return self.get_queryset().for_user(user)
 
 
 class Proposal(TenantModel):
+    """Offer from an insurer for a client, before conversion to a policy."""
+
     class Status(models.TextChoices):
+        """Workflow states for a proposal before and after approval."""
+
         DRAFT = 'draft', _('Rascunho')
         SUBMITTED = 'submitted', _('Enviada')
         APPROVED = 'approved', _('Aprovada')
@@ -103,6 +115,7 @@ class Proposal(TenantModel):
         ]
 
     def clean(self):
+        """Enforce valid dates and brokerage ownership of related data."""
         super().clean()
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError(
@@ -128,6 +141,7 @@ class Proposal(TenantModel):
             )
 
     def save(self, *args, **kwargs):
+        """Generate a proposal number and validate all model constraints."""
         if not self.number:
             self.number = f'PROP-{uuid.uuid4().hex[:12].upper()}'
         self.full_clean()
@@ -135,9 +149,11 @@ class Proposal(TenantModel):
 
     @property
     def estimated_commission(self):
+        """Return the estimated brokerage commission rounded to cents."""
         return (self.base_premium * self.commission_rate / 100).quantize(
             Decimal('0.01')
         )
 
     def __str__(self):
+        """Return the proposal number for display."""
         return self.number

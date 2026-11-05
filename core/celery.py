@@ -1,3 +1,5 @@
+"""Configure the Celery application and discover tasks from installed apps."""
+
 import os
 
 from celery import Celery

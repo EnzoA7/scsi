@@ -1,3 +1,5 @@
+"""Client models with tenant-aware access and Brazilian document checks."""
+
 import re
 
 from django.core.exceptions import ValidationError
@@ -10,10 +12,12 @@ from base.models import TenantModel, TenantQuerySet
 
 
 def normalize_document(value):
+    """Remove document punctuation and normalize letters to uppercase."""
     return re.sub(r'[.\-/\s]', '', (value or '').strip()).upper()
 
 
 def validate_cpf(value):
+    """Validate CPF formatting and both modulo-11 check digits."""
     cpf = normalize_document(value)
     if len(cpf) != 11 or not cpf.isdigit() or len(set(cpf)) == 1:
         raise ValidationError(_('Informe um CPF válido.'), code='invalid_cpf')
@@ -31,7 +35,10 @@ def validate_cpf(value):
 
 
 class ClientQuerySet(TenantQuerySet):
+    """Provide client queries scoped by brokerage and record ownership."""
+
     def for_user(self, user):
+        """Return tenant clients to owners and created clients to staff."""
         queryset = super().for_user(user)
         if not getattr(user, 'is_authenticated', False):
             return queryset.none()
@@ -43,12 +50,19 @@ class ClientQuerySet(TenantQuerySet):
 
 
 class ClientManager(models.Manager.from_queryset(ClientQuerySet)):
+    """Expose client-specific visibility filtering through the manager."""
+
     def for_user(self, user):
+        """Delegate visibility filtering to the client queryset."""
         return self.get_queryset().for_user(user)
 
 
 class Client(TenantModel):
+    """Person or organization insured through a brokerage."""
+
     class Type(models.TextChoices):
+        """Supported person and organization client categories."""
+
         INDIVIDUAL = 'individual', _('Pessoa física')
         COMPANY = 'company', _('Pessoa jurídica')
 
@@ -92,6 +106,7 @@ class Client(TenantModel):
         ]
 
     def clean(self):
+        """Normalize the document and validate it according to client type."""
         super().clean()
         self.document = normalize_document(self.document)
         if not self.document:
@@ -105,6 +120,7 @@ class Client(TenantModel):
                 raise ValidationError({'document': INVALID_CNPJ_MESSAGE}) from error
 
     def save(self, *args, **kwargs):
+        """Persist the client after normalizing and validating its document."""
         self.document = normalize_document(self.document)
         if self.document:
             if self.client_type == self.Type.INDIVIDUAL:
@@ -114,4 +130,5 @@ class Client(TenantModel):
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the client's name or legal name for display."""
         return self.name

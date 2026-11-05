@@ -1,3 +1,5 @@
+"""Forms for insurer and branch create and edit workflows."""
+
 from django import forms
 
 from accounts.validators import normalize_cnpj, validate_cnpj
@@ -6,7 +8,10 @@ from .models import Branch, InsuranceCompany
 
 
 class DuraluxModelForm(forms.ModelForm):
+    """Apply shared Duralux-compatible widget classes to model forms."""
+
     def __init__(self, *args, **kwargs):
+        """Apply CSS classes according to each field's widget type."""
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             if isinstance(field.widget, forms.Select):
@@ -18,6 +23,8 @@ class DuraluxModelForm(forms.ModelForm):
 
 
 class InsuranceCompanyForm(DuraluxModelForm):
+    """Validate insurer details and enforce CNPJ uniqueness per brokerage."""
+
     cnpj = forms.CharField(
         label='CNPJ',
         max_length=18,
@@ -49,6 +56,7 @@ class InsuranceCompanyForm(DuraluxModelForm):
         }
 
     def clean_cnpj(self):
+        """Normalize the CNPJ and reject brokerage-local duplicates."""
         cnpj = normalize_cnpj(self.cleaned_data['cnpj'])
         validate_cnpj(cnpj)
         brokerage_id = self.instance.brokerage_id
@@ -62,6 +70,8 @@ class InsuranceCompanyForm(DuraluxModelForm):
 
 
 class BranchForm(DuraluxModelForm):
+    """Validate branch details and enforce tenant-local name uniqueness."""
+
     class Meta:
         model = Branch
         fields = ('name', 'description', 'is_active')
@@ -73,6 +83,7 @@ class BranchForm(DuraluxModelForm):
         }
 
     def clean_name(self):
+        """Trim the branch name and reject tenant-local duplicates."""
         name = self.cleaned_data['name'].strip()
         brokerage_id = self.instance.brokerage_id
         if brokerage_id and Branch.objects.filter(

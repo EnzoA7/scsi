@@ -1,3 +1,5 @@
+"""Database manager for normalized email-based user accounts."""
+
 from django.contrib.auth.base_user import BaseUserManager
 
 
@@ -8,9 +10,11 @@ class UserManager(BaseUserManager):
 
     @staticmethod
     def normalize_email(email):
+        """Normalize an email for case-insensitive account identity."""
         return BaseUserManager.normalize_email(email).strip().lower()
 
     def _create_user(self, email, full_name, password, **extra_fields):
+        """Build, hash credentials for, and persist a user instance."""
         if not email:
             raise ValueError('O email é obrigatório.')
         if not full_name:
@@ -26,6 +30,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_user(self, email, full_name, password=None, **extra_fields):
+        """Create a regular user with non-privileged defaults."""
         extra_fields.setdefault('is_staff', False)
         extra_fields.setdefault('is_superuser', False)
         return self._create_user(email, full_name, password, **extra_fields)
@@ -33,6 +38,7 @@ class UserManager(BaseUserManager):
     def create_superuser(
         self, email, full_name, password=None, **extra_fields
     ):
+        """Create a platform superuser and reject tenant membership."""
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('brokerage', None)

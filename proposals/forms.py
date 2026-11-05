@@ -1,3 +1,5 @@
+"""Forms and inline formsets for proposals, insured items, and coverages."""
+
 import json
 
 from django import forms
@@ -11,7 +13,10 @@ from .models import Proposal
 
 
 class DuraluxModelForm(forms.ModelForm):
+    """Apply shared Duralux-compatible widget classes to model forms."""
+
     def __init__(self, *args, **kwargs):
+        """Apply CSS classes according to each field's widget type."""
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             if isinstance(field.widget, forms.Select):
@@ -23,6 +28,8 @@ class DuraluxModelForm(forms.ModelForm):
 
 
 class ProposalForm(DuraluxModelForm):
+    """Validate proposal values and expose tenant-visible related records."""
+
     class Meta:
         model = Proposal
         fields = (
@@ -52,6 +59,7 @@ class ProposalForm(DuraluxModelForm):
         }
 
     def __init__(self, *args, user, **kwargs):
+        """Limit related choices and prevent editing converted status."""
         super().__init__(*args, **kwargs)
         self.fields['status'].choices = tuple(
             choice for choice in Proposal.Status.choices
@@ -65,6 +73,8 @@ class ProposalForm(DuraluxModelForm):
 
 
 class CoveredItemForm(DuraluxModelForm):
+    """Validate covered-item details and format JSON attributes for editing."""
+
     class Meta:
         model = CoveredItem
         fields = ('item_type', 'title', 'description', 'insured_value', 'attributes')
@@ -87,12 +97,14 @@ class CoveredItemForm(DuraluxModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Render existing JSON attributes as readable form input."""
         super().__init__(*args, **kwargs)
         value = self.initial.get('attributes')
         if value is not None and not isinstance(value, str):
             self.initial['attributes'] = json.dumps(value, ensure_ascii=False, indent=2)
 
     def clean_attributes(self):
+        """Require additional item attributes to be a JSON object."""
         attributes = self.cleaned_data.get('attributes')
         if attributes in (None, ''):
             return {}
@@ -102,6 +114,8 @@ class CoveredItemForm(DuraluxModelForm):
 
 
 class CoverageForm(DuraluxModelForm):
+    """Validate the name, description, and insured limit of a coverage."""
+
     class Meta:
         model = Coverage
         fields = ('name', 'description', 'insured_amount')

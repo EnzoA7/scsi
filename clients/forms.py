@@ -1,9 +1,13 @@
+"""Validation and presentation rules for client create and edit forms."""
+
 from django import forms
 
 from .models import Client, normalize_document
 
 
 class ClientForm(forms.ModelForm):
+    """Validate client identity fields and configure their input widgets."""
+
     class Meta:
         model = Client
         fields = (
@@ -49,6 +53,7 @@ class ClientForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Apply form-control classes and browser autocomplete hints."""
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             if name == 'client_type':
@@ -57,9 +62,11 @@ class ClientForm(forms.ModelForm):
         self.fields['name'].widget.attrs['autocomplete'] = 'name'
 
     def clean_document(self):
+        """Normalize the CPF or CNPJ before model-level validation."""
         return normalize_document(self.cleaned_data['document'])
 
     def clean(self):
+        """Reject a document already registered in the current brokerage."""
         cleaned_data = super().clean()
         document = cleaned_data.get('document')
         brokerage_id = self.instance.brokerage_id

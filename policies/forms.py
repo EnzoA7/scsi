@@ -1,3 +1,5 @@
+"""Policy form validation and tenant-scoped related-object choices."""
+
 from django import forms
 from django.db.models import Q
 
@@ -9,6 +11,8 @@ from .models import Policy
 
 
 class PolicyForm(forms.ModelForm):
+    """Validate policy details and tenant-scope related choices."""
+
     class Meta:
         model = Policy
         fields = (
@@ -33,6 +37,7 @@ class PolicyForm(forms.ModelForm):
         }
 
     def __init__(self, *args, user, **kwargs):
+        """Restrict selectable proposals, clients, insurers, and branches."""
         super().__init__(*args, **kwargs)
         self.fields['proposal'].required = False
         proposal_queryset = Proposal.objects.for_user(user).filter(

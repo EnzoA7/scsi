@@ -1,3 +1,5 @@
+"""URL routes for insurance branch management."""
+
 from django.urls import path
 
 from . import views

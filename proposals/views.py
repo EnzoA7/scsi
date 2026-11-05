@@ -1,3 +1,5 @@
+"""Proposal workflows, including nested item editing and policy conversion."""
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -19,10 +21,12 @@ from .models import Proposal
 
 
 def _editable_by(user, record):
+    """Return whether the user may edit or delete the supplied record."""
     return user.is_superuser or user.role == 'owner' or record.created_by_id == user.pk
 
 
 def _build_item_editor(request, proposal):
+    """Build nested item and coverage formsets for the current request."""
     data = request.POST if request.method == 'POST' else None
     item_formset = CoveredItemFormSet(
         data=data, instance=proposal, prefix='items'
@@ -46,6 +50,7 @@ def _build_item_editor(request, proposal):
 
 
 def _item_editor_is_valid(item_formset, coverage_formsets):
+    """Validate item and coverage formsets, ignoring deleted rows."""
     items_valid = item_formset.is_valid()
     coverages_valid = True
     for item_form, coverage_formset in zip(item_formset.forms, coverage_formsets):
@@ -57,6 +62,7 @@ def _item_editor_is_valid(item_formset, coverage_formsets):
 
 
 def _save_item_editor(request, proposal, item_formset, coverage_formsets):
+    """Persist changed items and coverages under the proposal's brokerage."""
     for item_form, coverage_formset in zip(item_formset.forms, coverage_formsets):
         if item_formset.can_delete and item_form.cleaned_data.get('DELETE'):
             if item_form.instance.pk:
@@ -87,12 +93,15 @@ def _save_item_editor(request, proposal, item_formset, coverage_formsets):
 
 
 class ProposalListView(LoginRequiredMixin, ListView):
+    """Search and filter proposals visible to the current user."""
+
     model = Proposal
     template_name = 'proposals/proposal_list.html'
     context_object_name = 'proposals'
     paginate_by = 25
 
     def get_queryset(self):
+        """Filter proposals by tenant, search text, status, and date range."""
         queryset = Proposal.objects.for_user(self.request.user).select_related(
             'client', 'insurance_company', 'branch', 'created_by'
         )
@@ -123,6 +132,7 @@ class ProposalListView(LoginRequiredMixin, ListView):
         return queryset
 
     def get_context_data(self, **kwargs):
+        """Provide filter state and tenant-visible related choices."""
         context = super().get_context_data(**kwargs)
         context.update({
             'query': self.request.GET.get('q', '').strip(),
@@ -141,16 +151,20 @@ class ProposalListView(LoginRequiredMixin, ListView):
 
 
 class ProposalFormMixin:
+    """Share tenant ownership and nested item editing across proposal forms."""
+
     model = Proposal
     form_class = ProposalForm
     template_name = 'proposals/proposal_form.html'
 
     def get_form_kwargs(self):
+        """Pass the signed-in user to the form for tenant-scoped choices."""
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
         return kwargs
 
     def _item_editor(self):
+        """Build the nested formsets once and reuse them for the request."""
         if not hasattr(self, '_proposal_item_editor'):
             proposal = self.object or Proposal(
                 brokerage_id=self.request.user.brokerage_id
@@ -159,6 +173,7 @@ class ProposalFormMixin:
         return self._proposal_item_editor
 
     def get_context_data(self, **kwargs):
+        """Add nested item and coverage formsets to the page context."""
         context = super().get_context_data(**kwargs)
         (
             context['item_formset'],
@@ -169,6 +184,7 @@ class ProposalFormMixin:
         return context
 
     def form_valid(self, form):
+        """Save the proposal and nested data atomically for its tenant."""
         if not self.request.user.brokerage_id:
             raise PermissionDenied
         item_formset, coverage_formsets, _, _ = self._item_editor()
@@ -188,31 +204,41 @@ class ProposalFormMixin:
         return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
+        """Return the detail page for the saved proposal."""
         return reverse('proposals:detail', kwargs={'pk': self.object.pk})
 
 
 class ProposalCreateView(LoginRequiredMixin, ProposalFormMixin, CreateView):
+    """Create a proposal and its nested insured items and coverages."""
+
     pass
 
 
 class ProposalUpdateView(LoginRequiredMixin, ProposalFormMixin, UpdateView):
+    """Update a proposal that has not yet been converted into a policy."""
+
     def get_queryset(self):
+        """Exclude converted proposals from the update workflow."""
         return Proposal.objects.for_user(self.request.user).exclude(
             status=Proposal.Status.CONVERTED
         )
 
 
 class ProposalDetailView(LoginRequiredMixin, DetailView):
+    """Display a proposal and determine whether it can be converted."""
+
     model = Proposal
     template_name = 'proposals/proposal_detail.html'
     context_object_name = 'proposal'
 
     def get_queryset(self):
+        """Load the proposal and nested records within the user's scope."""
         return Proposal.objects.for_user(self.request.user).select_related(
             'client', 'insurance_company', 'branch', 'created_by'
         ).prefetch_related('covered_items__coverages')
 
     def get_context_data(self, **kwargs):
+        """Expose edit and policy-generation eligibility to the template."""
         context = super().get_context_data(**kwargs)
         proposal = self.object
         policy = Policy.objects.filter(proposal=proposal).first()
@@ -233,16 +259,20 @@ class ProposalDetailView(LoginRequiredMixin, DetailView):
 
 
 class ProposalDeleteView(LoginRequiredMixin, DeleteView):
+    """Delete unconverted proposals while preserving linked policy records."""
+
     model = Proposal
     template_name = 'proposals/proposal_confirm_delete.html'
     success_url = reverse_lazy('proposals:list')
 
     def get_queryset(self):
+        """Exclude converted proposals while enforcing tenant scope."""
         return Proposal.objects.for_user(self.request.user).exclude(
             status=Proposal.Status.CONVERTED
         )
 
     def post(self, request, *args, **kwargs):
+        """Report protected deletion failures caused by linked policies."""
         self.object = self.get_object()
         try:
             return super().post(request, *args, **kwargs)
@@ -251,13 +281,17 @@ class ProposalDeleteView(LoginRequiredMixin, DeleteView):
             return redirect('proposals:detail', pk=self.object.pk)
 
     def form_valid(self, form):
+        """Show confirmation after the proposal has been deleted."""
         response = super().form_valid(form)
         messages.success(self.request, 'Proposta excluída com sucesso.')
         return response
 
 
 class GeneratePolicyView(LoginRequiredMixin, View):
+    """Convert an approved proposal and copy its insured items to a policy."""
+
     def post(self, request, *args, **kwargs):
+        """Lock and convert the proposal once, copying nested coverage data."""
         with transaction.atomic():
             proposal = get_object_or_404(
                 Proposal.objects.for_user(request.user).select_for_update(),

@@ -1,3 +1,5 @@
+"""Normalization and check-digit validation for Brazilian CNPJs."""
+
 import re
 
 from django.core.exceptions import ValidationError
@@ -23,6 +25,7 @@ def validate_cnpj(value):
         raise ValidationError(INVALID_CNPJ_MESSAGE, code='invalid_cnpj')
 
     values = [ord(character) - 48 for character in cnpj]
+    # CNPJ check digits use two weighted modulo-11 sums over the identifier.
     first_weights = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
     second_weights = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 

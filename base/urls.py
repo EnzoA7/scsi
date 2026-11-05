@@ -1,3 +1,5 @@
+"""URL routes for the landing page, dashboard, and user preferences."""
+
 from django.urls import path
 
 from .views import DashboardView, LandingView, ThemePreferenceView

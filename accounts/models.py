@@ -1,3 +1,5 @@
+"""Account and brokerage models, including tenant-aware user roles."""
+
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -15,6 +17,8 @@ SUPERUSER_BROKERAGE_ERROR = _(
 
 
 class Brokerage(TimeStampedModel):
+    """Insurance brokerage that owns tenant-scoped business records."""
+
     name = models.CharField('razão social', max_length=200)
     cnpj = models.CharField(
         'CNPJ',
@@ -34,26 +38,35 @@ class Brokerage(TimeStampedModel):
         verbose_name_plural = 'corretoras'
 
     def clean(self):
+        """Normalize and validate the brokerage CNPJ."""
         super().clean()
         self.cnpj = normalize_cnpj(self.cnpj)
         validate_cnpj(self.cnpj)
 
     def save(self, *args, **kwargs):
+        """Persist the brokerage with a normalized, valid CNPJ."""
         self.cnpj = normalize_cnpj(self.cnpj)
         validate_cnpj(self.cnpj)
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the brokerage's trade name or legal name for display."""
         return self.trade_name or self.name
 
 
 class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
+    """Email-authenticated user with a brokerage and application role."""
+
     class Role(models.TextChoices):
+        """Roles that determine a user's access within a brokerage."""
+
         OWNER = 'owner', _('Dono / administrador')
         AGENT = 'agent', _('Agente')
         PRODUCER = 'producer', _('Produtor')
 
     class ThemePreference(models.TextChoices):
+        """Supported light and dark interface themes."""
+
         LIGHT = 'light', _('Claro')
         DARK = 'dark', _('Escuro')
 
@@ -103,6 +116,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         ]
 
     def clean(self):
+        """Enforce email, role, and superuser tenant invariants."""
         super().clean()
         self.email = UserManager.normalize_email(self.email)
         if self.role not in self.Role.values:
@@ -117,6 +131,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
             )
 
     def save(self, *args, **kwargs):
+        """Validate account invariants and synchronize the role group."""
         self.email = UserManager.normalize_email(self.email)
         if self.role not in self.Role.values:
             raise ValidationError({'role': _('Selecione um papel válido.')})
@@ -133,6 +148,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         self._sync_role_group()
 
     def _sync_role_group(self):
+        """Keep this user's Django groups aligned with the assigned role."""
         from django.contrib.auth.models import Group
 
         role_groups = Group.objects.filter(name__in=User.Role.values)
@@ -145,15 +161,19 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
         self.groups.add(current_group)
 
     def get_full_name(self):
+        """Return the user's full name for Django integrations."""
         return self.full_name
 
     def get_short_name(self):
+        """Return the first name, falling back to the email if it is empty."""
         return self.full_name.split()[0] if self.full_name else self.email
 
     def email_user(self, subject, message, from_email=None, **kwargs):
+        """Send an email message to this user's account address."""
         from django.core.mail import send_mail
 
         send_mail(subject, message, from_email, [self.email], **kwargs)
 
     def __str__(self):
+        """Return the user's full name for display."""
         return self.full_name

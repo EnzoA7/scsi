@@ -1,3 +1,5 @@
+"""URL routes for signup, login, logout, and password recovery."""
+
 from django.contrib.auth import views as auth_views
 from django.urls import path
 

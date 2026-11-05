@@ -1,3 +1,5 @@
+"""Create and synchronize Django permission groups for account roles."""
+
 from django.contrib.auth.models import Group, Permission
 from django.db.models.signals import post_migrate
 from django.dispatch import receiver
@@ -17,6 +19,7 @@ ROLE_PERMISSIONS = {
 
 @receiver(post_migrate, dispatch_uid='accounts.create_role_groups')
 def create_role_groups(sender, **kwargs):
+    """Assign configured permissions to each account role after migration."""
     if sender.label != 'accounts':
         return
 

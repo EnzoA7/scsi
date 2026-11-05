@@ -1,4 +1,4 @@
-"""Settings do projeto SCSI — configuração única para dev e produção."""
+"""Project settings shared by development and production environments."""
 
 from pathlib import Path
 from urllib.parse import quote
@@ -12,7 +12,7 @@ environ.Env.read_env(BASE_DIR / '.env')
 
 
 def read_secret(name):
-    """Lê Docker Secrets por *_FILE ou usa a variável direta em desenvolvimento."""
+    """Read a Docker secret from *_FILE or a direct development variable."""
     file_path = env(f'{name}_FILE', default=None)
     if file_path:
         return Path(file_path).read_text(encoding='utf-8').strip()

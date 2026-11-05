@@ -1,3 +1,5 @@
+"""URL routes for proposal management and policy generation."""
+
 from django.urls import path
 
 from . import views

@@ -1,9 +1,13 @@
+"""Tenant-scoped insurance company and insurance branch models."""
+
 from django.db import models
 from accounts.validators import normalize_cnpj, validate_cnpj
 from base.models import TenantModel
 
 
 class InsuranceCompany(TenantModel):
+    """Insurance provider and its brokerage-specific contact information."""
+
     name = models.CharField('razão social', max_length=200)
     cnpj = models.CharField(
         'CNPJ', max_length=14, validators=[validate_cnpj]
@@ -30,15 +34,19 @@ class InsuranceCompany(TenantModel):
         ]
 
     def save(self, *args, **kwargs):
+        """Persist the insurer with a normalized, valid CNPJ."""
         self.cnpj = normalize_cnpj(self.cnpj)
         validate_cnpj(self.cnpj)
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the insurer's legal name for display."""
         return self.name
 
 
 class Branch(TenantModel):
+    """Insurance product branch configured by a brokerage."""
+
     name = models.CharField('nome do ramo', max_length=100)
     description = models.TextField('descrição', blank=True)
     is_active = models.BooleanField('ativo', default=True)
@@ -58,4 +66,5 @@ class Branch(TenantModel):
         ]
 
     def __str__(self):
+        """Return the branch name for display."""
         return self.name

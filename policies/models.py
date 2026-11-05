@@ -1,3 +1,5 @@
+"""Insurance policy records and visibility rules for brokerage users."""
+
 import uuid
 from decimal import Decimal
 
@@ -11,7 +13,10 @@ from base.models import TenantModel, TenantQuerySet
 
 
 class PolicyQuerySet(TenantQuerySet):
+    """Scope policy records by brokerage and creator role."""
+
     def for_user(self, user):
+        """Return all tenant policies to owners and own policies to staff."""
         queryset = super().for_user(user)
         if not getattr(user, 'is_authenticated', False):
             return queryset.none()
@@ -21,12 +26,19 @@ class PolicyQuerySet(TenantQuerySet):
 
 
 class PolicyManager(models.Manager.from_queryset(PolicyQuerySet)):
+    """Expose policy visibility filtering through the model manager."""
+
     def for_user(self, user):
+        """Delegate policy filtering to the custom queryset."""
         return self.get_queryset().for_user(user)
 
 
 class Policy(TenantModel):
+    """Issued insurance contract linked to its client, insurer, and branch."""
+
     class Status(models.TextChoices):
+        """Lifecycle states available to an issued policy."""
+
         ACTIVE = 'active', _('Ativa')
         EXPIRED = 'expired', _('Vencida')
         CANCELED = 'canceled', _('Cancelada')
@@ -114,6 +126,7 @@ class Policy(TenantModel):
         ]
 
     def clean(self):
+        """Enforce valid dates and consistent tenant and proposal data."""
         super().clean()
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError(
@@ -147,6 +160,7 @@ class Policy(TenantModel):
             )
 
     def save(self, *args, **kwargs):
+        """Generate a policy number and calculate commission before saving."""
         if not self.number:
             self.number = f'AP-{uuid.uuid4().hex[:12].upper()}'
         if self.premium is not None and self.commission_rate is not None:
@@ -157,4 +171,5 @@ class Policy(TenantModel):
         return super().save(*args, **kwargs)
 
     def __str__(self):
+        """Return the policy number for display."""
         return self.number
