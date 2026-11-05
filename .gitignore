@@ -31,5 +31,7 @@ staticfiles/
 
 # IA / ferramentas locais
 .claude/
-.opencode/
+.opencode/*
+.opencode/skills/*
+.opencode/skills/validar-postgresql-sprint/*
 .agents/

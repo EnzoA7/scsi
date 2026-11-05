@@ -1,0 +1,137 @@
+import json
+
+from django import forms
+from django.forms import inlineformset_factory
+
+from clients.models import Client
+from coverages.models import Coverage, CoveredItem
+from insurers.models import Branch, InsuranceCompany
+
+from .models import Proposal
+
+
+class DuraluxModelForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if isinstance(field.widget, forms.Select):
+                field.widget.attrs['class'] = 'form-select'
+            elif isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs['class'] = 'form-check-input'
+            else:
+                field.widget.attrs['class'] = 'form-control'
+
+
+class ProposalForm(DuraluxModelForm):
+    class Meta:
+        model = Proposal
+        fields = (
+            'client', 'insurance_company', 'branch', 'status', 'base_premium',
+            'commission_rate', 'start_date', 'end_date', 'notes',
+        )
+        widgets = {
+            'base_premium': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+            'commission_rate': forms.NumberInput(
+                attrs={'min': '0', 'max': '100', 'step': '0.01'}
+            ),
+            'start_date': forms.DateInput(attrs={'type': 'date'}),
+            'end_date': forms.DateInput(attrs={'type': 'date'}),
+            'notes': forms.Textarea(attrs={'rows': 3}),
+        }
+        labels = {
+            'base_premium': 'Prêmio',
+            'commission_rate': 'Alíquota de comissão (%)',
+            'start_date': 'Início pretendido da vigência',
+            'end_date': 'Fim pretendido da vigência',
+            'notes': 'Observações',
+        }
+        help_texts = {
+            'start_date': 'Necessário para gerar a apólice.',
+            'end_date': 'Necessário para gerar a apólice.',
+            'commission_rate': 'Percentual da comissão recebida pela corretora.',
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['status'].choices = tuple(
+            choice for choice in Proposal.Status.choices
+            if choice[0] != Proposal.Status.CONVERTED
+        )
+        self.fields['client'].queryset = Client.objects.for_user(user).order_by('name')
+        self.fields['insurance_company'].queryset = (
+            InsuranceCompany.objects.for_user(user).order_by('name')
+        )
+        self.fields['branch'].queryset = Branch.objects.for_user(user).order_by('name')
+
+
+class CoveredItemForm(DuraluxModelForm):
+    class Meta:
+        model = CoveredItem
+        fields = ('item_type', 'title', 'description', 'insured_value', 'attributes')
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 2}),
+            'insured_value': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+            'attributes': forms.Textarea(
+                attrs={'rows': 3, 'spellcheck': 'false', 'class': 'form-control font-monospace'}
+            ),
+        }
+        labels = {
+            'item_type': 'Tipo de item',
+            'title': 'Identificação',
+            'description': 'Descrição',
+            'insured_value': 'Valor segurado',
+            'attributes': 'Atributos adicionais (JSON)',
+        }
+        help_texts = {
+            'attributes': 'Ex.: {"placa": "ABC1D23", "ano": 2024}. Use {} quando não houver atributos.',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        value = self.initial.get('attributes')
+        if value is not None and not isinstance(value, str):
+            self.initial['attributes'] = json.dumps(value, ensure_ascii=False, indent=2)
+
+    def clean_attributes(self):
+        attributes = self.cleaned_data.get('attributes')
+        if attributes in (None, ''):
+            return {}
+        if not isinstance(attributes, dict):
+            raise forms.ValidationError('Informe os atributos como um objeto JSON (chave e valor).')
+        return attributes
+
+
+class CoverageForm(DuraluxModelForm):
+    class Meta:
+        model = Coverage
+        fields = ('name', 'description', 'insured_amount')
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 2}),
+            'insured_amount': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+        }
+        labels = {
+            'name': 'Cobertura',
+            'description': 'Descrição',
+            'insured_amount': 'Limite da cobertura',
+        }
+
+
+CoveredItemFormSet = inlineformset_factory(
+    Proposal,
+    CoveredItem,
+    form=CoveredItemForm,
+    extra=1,
+    can_delete=True,
+    max_num=30,
+    validate_max=True,
+)
+
+CoverageFormSet = inlineformset_factory(
+    CoveredItem,
+    Coverage,
+    form=CoverageForm,
+    extra=1,
+    can_delete=True,
+    max_num=30,
+    validate_max=True,
+)

@@ -1,0 +1,15 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Editar apólice{% else %}Nova apólice{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Editar apólice{% else %}Nova apólice{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Apólices</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar {{ object.number }}{% else %}Novo cadastro{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados da apólice</h2></div>
+    <form method="post" novalidate>{% csrf_token %}<div class="card-body">
+      {% include 'base/components/django_form_fields.html' %}
+      {% if object %}<div class="alert alert-info mt-3 mb-0">Comissão calculada: <strong>R$ {{ object.commission_amount|floatformat:2 }}</strong>. Os itens e coberturas da apólice são mantidos conforme o contrato de origem.</div>{% else %}<p class="fs-12 text-muted mt-3 mb-0">A comissão da corretora será calculada ao salvar. Para copiar automaticamente os itens cobertos, gere a apólice a partir de uma proposta aprovada.</p>{% endif %}
+    </div><div class="card-footer d-flex justify-content-end gap-2"><a class="btn btn-light" href="{% if object %}{% url 'policies:detail' object.pk %}{% else %}{% url 'policies:list' %}{% endif %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar apólice</button></div></form>
+  </section>
+{% endblock %}

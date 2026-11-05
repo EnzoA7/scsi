@@ -42,13 +42,16 @@ class TenantModelAdmin(admin.ModelAdmin):
         return exclude
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
-        if (
-            db_field.name == 'brokerage'
-            and not request.user.is_superuser
-        ):
-            kwargs['queryset'] = Brokerage.objects.filter(
-                pk=request.user.brokerage_id
-            )
+        if not request.user.is_superuser:
+            if db_field.name == 'brokerage':
+                kwargs['queryset'] = Brokerage.objects.filter(
+                    pk=request.user.brokerage_id
+                )
+            else:
+                related_model = db_field.remote_field.model
+                manager = getattr(related_model, 'objects', None)
+                if callable(getattr(manager, 'for_user', None)):
+                    kwargs['queryset'] = manager.for_user(request.user)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def save_model(self, request, obj, form, change):

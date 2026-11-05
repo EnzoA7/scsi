@@ -1,0 +1,58 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ proposal.number }}{% endblock %}
+{% block page_title %}Detalhes da proposta{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'proposals:list' %}">Propostas</a></li><li class="breadcrumb-item" aria-current="page">{{ proposal.number }}</li>{% endblock %}
+{% block page_actions %}
+  {% if can_edit %}<a class="btn btn-light-brand" href="{% url 'proposals:update' proposal.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}
+  {% if can_generate_policy %}<form method="post" action="{% url 'proposals:generate_policy' proposal.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-shield me-1" aria-hidden="true"></i>Gerar apólice</button></form>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <section class="card stretch stretch-full">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div><h2 class="card-title mb-1">{{ proposal.number }}</h2>{% if proposal.status == 'approved' %}<span class="badge bg-soft-success text-success">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'rejected' or proposal.status == 'canceled' %}<span class="badge bg-soft-danger text-danger">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'submitted' %}<span class="badge bg-soft-primary text-primary">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'converted' %}<span class="badge bg-soft-info text-info">{{ proposal.get_status_display }}</span>{% else %}<span class="badge bg-gray-200 text-dark">{{ proposal.get_status_display }}</span>{% endif %}</div>
+          {% if can_edit %}<a class="btn btn-sm btn-light text-danger" href="{% url 'proposals:delete' proposal.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}
+        </div>
+        <div class="card-body">
+          <dl class="scsi-detail-grid">
+            <div><dt>Cliente</dt><dd><a href="{% url 'clients:detail' proposal.client_id %}">{{ proposal.client.name }}</a></dd></div>
+            <div><dt>Seguradora</dt><dd>{{ proposal.insurance_company.name }}</dd></div>
+            <div><dt>Ramo</dt><dd>{{ proposal.branch.name }}</dd></div>
+            <div><dt>Prêmio</dt><dd>R$ {{ proposal.base_premium|floatformat:2 }}</dd></div>
+            <div><dt>Comissão da corretora</dt><dd>{{ proposal.commission_rate|floatformat:2 }}% <span class="text-muted">(estimada em R$ {{ proposal.estimated_commission|floatformat:2 }})</span></dd></div>
+            <div><dt>Vigência pretendida</dt><dd>{% if proposal.start_date and proposal.end_date %}{{ proposal.start_date|date:'d/m/Y' }} a {{ proposal.end_date|date:'d/m/Y' }}{% else %}Não informada{% endif %}</dd></div>
+            <div class="scsi-detail-wide"><dt>Observações</dt><dd>{{ proposal.notes|linebreaksbr|default:'Nenhuma observação.' }}</dd></div>
+          </dl>
+          {% if generated_policy %}<div class="alert alert-success mt-4 mb-0">Esta proposta foi convertida na apólice <a class="alert-link" href="{% url 'policies:detail' generated_policy.pk %}">{{ generated_policy.number }}</a>.</div>
+          {% elif proposal.status == 'approved' and can_edit and missing_dates %}<div class="alert alert-warning mt-4 mb-0">Informe as datas de vigência para habilitar a geração da apólice. <a class="alert-link" href="{% url 'proposals:update' proposal.pk %}">Completar proposta</a></div>
+          {% elif proposal.status != 'approved' and proposal.status != 'converted' %}<p class="text-muted fs-12 mt-4 mb-0">A geração da apólice fica disponível quando a proposta estiver aprovada.</p>{% endif %}
+        </div>
+      </section>
+
+      <section class="card stretch stretch-full mt-3">
+        <div class="card-header"><h2 class="card-title mb-0">Itens cobertos e coberturas</h2></div>
+        {% if proposal.covered_items.all %}
+          <div class="card-body">
+            {% for item in proposal.covered_items.all %}
+              <article class="border rounded p-3{% if not forloop.first %} mt-3{% endif %}">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2"><div><h3 class="fs-13 fw-semibold text-dark mb-1">{{ item.title }}</h3><span class="badge bg-gray-200 text-dark">{{ item.get_item_type_display }}</span></div><span class="fw-semibold">Valor segurado: R$ {{ item.insured_value|floatformat:2 }}</span></div>
+                {% if item.description %}<p class="fs-12 text-muted mt-3 mb-2">{{ item.description|linebreaksbr }}</p>{% endif %}
+                {% if item.attributes %}<details class="mt-2"><summary class="fs-12 fw-semibold">Atributos adicionais</summary><pre class="fs-12 mt-2 mb-0">{{ item.attributes|pprint }}</pre></details>{% endif %}
+                <div class="border-top mt-3 pt-3"><h4 class="fs-12 fw-semibold text-dark mb-2">Coberturas</h4>
+                  {% if item.coverages.all %}<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Cobertura</th><th>Descrição</th><th class="text-end">Limite</th></tr></thead><tbody>{% for coverage in item.coverages.all %}<tr><td>{{ coverage.name }}</td><td>{{ coverage.description|default:'—' }}</td><td class="text-end">R$ {{ coverage.insured_amount|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="fs-12 text-muted mb-0">Nenhuma cobertura informada.</p>{% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhum item coberto' description='Esta proposta não possui itens segurados cadastrados.' only %}</div>{% endif %}
+      </section>
+    </div>
+    <div class="col-12 col-xl-4">
+      <section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ proposal.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ proposal.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ proposal.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section>
+      <section class="card stretch stretch-full mt-3"><div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div><div class="card-body">{% if proposal.ai_summary %}<div class="scsi-ai-summary">{{ proposal.ai_summary|linebreaksbr }}</div>{% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='O resumo inteligente ficará disponível em uma sprint futura.' only %}{% endif %}</div></section>
+    </div>
+  </div>
+{% endblock %}

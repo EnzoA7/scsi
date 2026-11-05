@@ -1,0 +1,55 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Apólices{% endblock %}
+{% block page_title %}Apólices{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Apólices</li>{% endblock %}
+{% block page_actions %}{% if can_create %}<a class="btn btn-primary" href="{% url 'policies:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Nova apólice</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Apólices de seguro</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} apólice{{ page_obj.paginator.count|pluralize:'s' }} na corretora.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar e filtrar apólices">
+        <label class="visually-hidden" for="policy-search">Buscar</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="policy-search" type="search" name="q" value="{{ query }}" placeholder="Número, cliente ou seguradora"></div>
+        <label class="visually-hidden" for="policy-status">Situação</label>
+        <select class="form-select" id="policy-status" name="status"><option value="">Todas as situações</option>{% for value,label in statuses %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="policy-branch">Ramo</label>
+        <select class="form-select" id="policy-branch" name="branch"><option value="">Todos os ramos</option>{% for branch in branches %}<option value="{{ branch.pk }}"{% if selected_branch == branch.pk|stringformat:'s' %} selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="policy-insurer">Seguradora</label>
+        <select class="form-select" id="policy-insurer" name="insurer"><option value="">Todas as seguradoras</option>{% for insurer in insurers %}<option value="{{ insurer.pk }}"{% if selected_insurer == insurer.pk|stringformat:'s' %} selected{% endif %}>{{ insurer.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="policy-date-from">Vigente a partir de</label><input class="form-control" id="policy-date-from" type="date" name="date_from" value="{{ date_from }}" aria-label="Vigente a partir de">
+        <label class="visually-hidden" for="policy-date-to">Vigente até</label><input class="form-control" id="policy-date-to" type="date" name="date_to" value="{{ date_to }}" aria-label="Vigente até">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_status or selected_branch or selected_insurer or date_from or date_to %}<a class="btn btn-light" href="{% url 'policies:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if policies %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Apólice</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Prêmio</th><th scope="col">Vigência</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>{% for policy in policies %}
+            <tr>
+              <td><a class="fw-semibold" href="{% url 'policies:detail' policy.pk %}">{{ policy.number }}</a>{% if policy.proposal %}<small class="d-block text-muted">Origem: {{ policy.proposal.number }}</small>{% endif %}</td>
+              <td>{{ policy.client.name }}</td>
+              <td>{{ policy.insurance_company.name }}<small class="d-block text-muted">{{ policy.branch.name }}</small></td>
+              <td>R$ {{ policy.premium|floatformat:2 }}</td>
+              <td>{{ policy.start_date|date:'d/m/Y' }} – {{ policy.end_date|date:'d/m/Y' }}</td>
+              <td>{% if policy.status == 'active' %}<span class="badge bg-soft-success text-success">{{ policy.get_status_display }}</span>{% elif policy.status == 'expired' %}<span class="badge bg-soft-warning text-warning">{{ policy.get_status_display }}</span>{% else %}<span class="badge bg-soft-danger text-danger">{{ policy.get_status_display }}</span>{% endif %}</td>
+              <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'policies:detail' policy.pk %}" aria-label="Abrir {{ policy.number }}"><i class="feather-eye" aria-hidden="true"></i></a><a class="btn btn-sm btn-light" href="{% url 'policies:update' policy.pk %}" aria-label="Editar {{ policy.number }}"><i class="feather-edit-2" aria-hidden="true"></i></a></td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% include 'policies/partials/pagination.html' %}
+    {% else %}
+      <div class="card-body">{% if query or selected_status or selected_branch or selected_insurer or date_from or date_to %}
+        {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhuma apólice encontrada' description='Ajuste a busca ou os filtros para ver outros resultados.' only %}
+      {% elif can_create %}
+        {% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhuma apólice cadastrada' description='As apólices geradas a partir de propostas e os contratos cadastrados aparecerão aqui.' action_url='/policies/new/' action_label='Cadastrar apólice' action_icon='feather-plus' only %}
+      {% else %}
+        {% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhuma apólice disponível' description='As apólices visíveis para seu perfil aparecerão aqui.' only %}
+      {% endif %}</div>
+    {% endif %}
+  </section>
+{% endblock %}

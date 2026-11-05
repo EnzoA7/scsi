@@ -1,0 +1,39 @@
+<article class="card mb-3 scsi-covered-item-form" data-covered-item-form>
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h3 class="card-title mb-0">Item coberto</h3>
+    {% for field in item_form.visible_fields %}{% if field.name == 'DELETE' %}
+      <div class="form-check">{{ field }}<label class="form-check-label text-danger" for="{{ field.id_for_label }}">Remover item</label></div>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="card-body">
+    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+    {% for error in item_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+    <div class="row g-3">
+      {% for field in item_form.visible_fields %}{% if field.name != 'DELETE' %}
+        <div class="{% if field.name == 'description' or field.name == 'attributes' %}col-12{% else %}col-12 col-md-6{% endif %} scsi-form-field">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-danger" aria-hidden="true"> *</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+          {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+
+    <div class="border-top mt-4 pt-3" data-coverage-set>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div><h4 class="fs-13 fw-semibold text-dark mb-1">Coberturas</h4><p class="fs-12 text-muted mb-0">Inclua os limites e detalhes de cada cobertura.</p></div>
+        <button class="btn btn-sm btn-light-brand" type="button" data-add-coverage><i class="feather-plus me-1" aria-hidden="true"></i>Adicionar cobertura</button>
+      </div>
+      {{ item_form.coverage_formset.management_form }}
+      {% for error in item_form.coverage_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div data-coverage-forms>
+        {% for coverage_form in item_form.coverage_formset.forms %}
+          {% include 'proposals/partials/coverage_form.html' with coverage_form=coverage_form only %}
+        {% endfor %}
+      </div>
+      <template data-coverage-prototype>
+        {% include 'proposals/partials/coverage_form.html' with coverage_form=item_form.coverage_formset.empty_form only %}
+      </template>
+    </div>
+  </div>
+</article>

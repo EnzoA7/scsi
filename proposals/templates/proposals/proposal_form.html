@@ -1,0 +1,74 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Editar proposta{% else %}Nova proposta{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Editar proposta{% else %}Nova proposta{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'proposals:list' %}">Propostas</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar {{ object.number }}{% else %}Nova proposta{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <form id="proposal-edit-form" method="post" novalidate>
+    {% csrf_token %}
+    <section class="card stretch stretch-full scsi-form-card mb-3">
+      <div class="card-header"><h2 class="card-title mb-0">Dados da proposta</h2></div>
+      <div class="card-body">{% include 'base/components/django_form_fields.html' %}</div>
+    </section>
+
+    <section class="card stretch stretch-full scsi-form-card mb-3">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div><h2 class="card-title mb-1">Itens cobertos e coberturas</h2><p class="text-muted fs-12 mb-0">Adicione um ou mais objetos segurados e as coberturas contratadas para cada um.</p></div>
+        <button class="btn btn-light-brand" type="button" data-add-item><i class="feather-plus me-1" aria-hidden="true"></i>Adicionar item</button>
+      </div>
+      <div class="card-body">
+        {{ item_formset.management_form }}
+        {% for error in item_formset.non_form_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+        <div data-covered-items>
+          {% for item_form in item_formset.forms %}
+            {% include 'proposals/partials/covered_item_form.html' with item_form=item_form only %}
+          {% empty %}
+            {% include 'proposals/partials/covered_item_form.html' with item_form=empty_item_form only %}
+          {% endfor %}
+        </div>
+        <template id="covered-item-prototype">{% include 'proposals/partials/covered_item_form.html' with item_form=empty_item_form only %}</template>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap justify-content-end gap-2">
+      <a class="btn btn-light" href="{% if object %}{% url 'proposals:detail' object.pk %}{% else %}{% url 'proposals:list' %}{% endif %}">Cancelar</a>
+      <button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar proposta</button>
+    </div>
+  </form>
+
+  <script>
+    (() => {
+      const form = document.getElementById('proposal-edit-form');
+      const itemList = document.querySelector('[data-covered-items]');
+      const itemTotal = document.getElementById('id_items-TOTAL_FORMS');
+      const itemPrototype = document.getElementById('covered-item-prototype');
+      if (!form || !itemList || !itemTotal || !itemPrototype) return;
+
+      form.addEventListener('click', (event) => {
+        const addItem = event.target.closest('[data-add-item]');
+        if (addItem) {
+          const index = Number(itemTotal.value);
+          const holder = document.createElement('div');
+          holder.innerHTML = itemPrototype.innerHTML.replaceAll('__item__', String(index)).trim();
+          if (holder.firstElementChild) itemList.append(holder.firstElementChild);
+          itemTotal.value = String(index + 1);
+          return;
+        }
+
+        const addCoverage = event.target.closest('[data-add-coverage]');
+        if (addCoverage) {
+          const item = addCoverage.closest('[data-covered-item-form]');
+          const total = item.querySelector('input[name$="-TOTAL_FORMS"]');
+          const rows = item.querySelector('[data-coverage-forms]');
+          const prototype = item.querySelector('[data-coverage-prototype]');
+          const index = Number(total.value);
+          const holder = document.createElement('div');
+          holder.innerHTML = prototype.innerHTML.replaceAll('__prefix__', String(index)).trim();
+          if (holder.firstElementChild) rows.append(holder.firstElementChild);
+          total.value = String(index + 1);
+        }
+      });
+    })();
+  </script>
+{% endblock %}

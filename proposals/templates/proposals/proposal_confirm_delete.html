@@ -1,0 +1,10 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Excluir proposta{% endblock %}
+{% block page_title %}Excluir proposta{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'proposals:list' %}">Propostas</a></li><li class="breadcrumb-item" aria-current="page">Excluir</li>{% endblock %}
+
+{% block content %}<section class="card stretch stretch-full"><div class="card-body"><div class="scsi-delete-confirmation">
+  <span class="scsi-delete-icon" aria-hidden="true"><i class="feather-alert-triangle"></i></span><h2>Excluir {{ object.number }}?</h2><p>Esta ação não poderá ser desfeita. Uma proposta vinculada a uma apólice não pode ser removida.</p>
+  <form method="post" class="d-flex flex-wrap justify-content-center gap-2">{% csrf_token %}<a class="btn btn-light" href="{% url 'proposals:detail' object.pk %}">Cancelar</a><button class="btn btn-danger" type="submit"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir proposta</button></form>
+</div></div></section>{% endblock %}

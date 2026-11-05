@@ -1,0 +1,55 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Propostas{% endblock %}
+{% block page_title %}Propostas{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Propostas</li>{% endblock %}
+{% block page_actions %}{% if can_create %}<a class="btn btn-primary" href="{% url 'proposals:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Nova proposta</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Propostas de seguro</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} proposta{{ page_obj.paginator.count|pluralize:'s' }} na corretora.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar e filtrar propostas">
+        <label class="visually-hidden" for="proposal-search">Buscar</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="proposal-search" type="search" name="q" value="{{ query }}" placeholder="Número, cliente ou seguradora"></div>
+        <label class="visually-hidden" for="proposal-status">Situação</label>
+        <select class="form-select" id="proposal-status" name="status"><option value="">Todas as situações</option>{% for value,label in statuses %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="proposal-branch">Ramo</label>
+        <select class="form-select" id="proposal-branch" name="branch"><option value="">Todos os ramos</option>{% for branch in branches %}<option value="{{ branch.pk }}"{% if selected_branch == branch.pk|stringformat:'s' %} selected{% endif %}>{{ branch.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="proposal-insurer">Seguradora</label>
+        <select class="form-select" id="proposal-insurer" name="insurer"><option value="">Todas as seguradoras</option>{% for insurer in insurers %}<option value="{{ insurer.pk }}"{% if selected_insurer == insurer.pk|stringformat:'s' %} selected{% endif %}>{{ insurer.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="proposal-date-from">Criada a partir de</label><input class="form-control" id="proposal-date-from" type="date" name="date_from" value="{{ date_from }}" aria-label="Criada a partir de">
+        <label class="visually-hidden" for="proposal-date-to">Criada até</label><input class="form-control" id="proposal-date-to" type="date" name="date_to" value="{{ date_to }}" aria-label="Criada até">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_status or selected_branch or selected_insurer or date_from or date_to %}<a class="btn btn-light" href="{% url 'proposals:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if proposals %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Proposta</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Prêmio</th><th scope="col">Vigência pretendida</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>{% for proposal in proposals %}
+            <tr>
+              <td><a class="fw-semibold" href="{% url 'proposals:detail' proposal.pk %}">{{ proposal.number }}</a><small class="d-block text-muted">{{ proposal.created_at|date:'d/m/Y' }}</small></td>
+              <td>{{ proposal.client.name }}</td>
+              <td>{{ proposal.insurance_company.name }}<small class="d-block text-muted">{{ proposal.branch.name }}</small></td>
+              <td>R$ {{ proposal.base_premium|floatformat:2 }}</td>
+              <td>{% if proposal.start_date and proposal.end_date %}{{ proposal.start_date|date:'d/m/Y' }} – {{ proposal.end_date|date:'d/m/Y' }}{% else %}Não informada{% endif %}</td>
+              <td>{% if proposal.status == 'approved' %}<span class="badge bg-soft-success text-success">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'rejected' or proposal.status == 'canceled' %}<span class="badge bg-soft-danger text-danger">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'submitted' %}<span class="badge bg-soft-primary text-primary">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'converted' %}<span class="badge bg-soft-info text-info">{{ proposal.get_status_display }}</span>{% else %}<span class="badge bg-gray-200 text-dark">{{ proposal.get_status_display }}</span>{% endif %}</td>
+              <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'proposals:detail' proposal.pk %}" aria-label="Abrir {{ proposal.number }}"><i class="feather-eye" aria-hidden="true"></i></a>{% if proposal.status != 'converted' %}<a class="btn btn-sm btn-light" href="{% url 'proposals:update' proposal.pk %}" aria-label="Editar {{ proposal.number }}"><i class="feather-edit-2" aria-hidden="true"></i></a>{% endif %}</td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% include 'proposals/partials/pagination.html' %}
+    {% else %}
+      <div class="card-body">{% if query or selected_status or selected_branch or selected_insurer or date_from or date_to %}
+        {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhuma proposta encontrada' description='Ajuste a busca ou os filtros para ver outros resultados.' only %}
+      {% elif can_create %}
+        {% include 'base/components/empty_state.html' with icon='feather-file-text' title='Nenhuma proposta cadastrada' description='Registre uma oportunidade de seguro e seus itens cobertos.' action_url=proposal_create_url action_label='Criar proposta' action_icon='feather-plus' only %}
+      {% else %}
+        {% include 'base/components/empty_state.html' with icon='feather-file-text' title='Nenhuma proposta disponível' description='As propostas visíveis para seu perfil aparecerão aqui.' only %}
+      {% endif %}</div>
+    {% endif %}
+  </section>
+{% endblock %}

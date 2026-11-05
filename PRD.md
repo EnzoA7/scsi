@@ -1643,13 +1643,13 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 6 — Propostas, itens cobertos e apólices
 
-- [ ] Criar app `coverages` com `CoveredItem` (FKs opcionais proposal/policy + CheckConstraint "exatamente um") e `Coverage`
-- [ ] Criar app `proposals` com `Proposal` (status, prêmio, alíquota de comissão, vínculos, `ai_summary`)
-- [ ] Implementar CRUD de propostas com formsets de itens cobertos (tipos, atributos JSON, valor segurado) e coberturas
-- [ ] Criar app `policies` com `Policy` (número único por corretora, status, vigência, `ai_summary`)
-- [ ] Implementar botão **"Gerar apólice"** na proposta: copia dados + itens cobertos + coberturas, marca `converted`, registra comissão e redireciona à apólice
-- [ ] Implementar CRUD de apólices com filtros (status, ramo, seguradora, período)
-- [ ] Registrar propostas/apólices/itens/coberturas no admin escopado ao tenant
+- [X] Criar app `coverages` com `CoveredItem` (FKs opcionais proposal/policy + CheckConstraint "exatamente um") e `Coverage`
+- [X] Criar app `proposals` com `Proposal` (status, prêmio, alíquota de comissão, vínculos, `ai_summary`)
+- [X] Implementar CRUD de propostas com formsets de itens cobertos (tipos, atributos JSON, valor segurado) e coberturas
+- [X] Criar app `policies` com `Policy` (número único por corretora, status, vigência, `ai_summary`)
+- [X] Implementar botão **"Gerar apólice"** na proposta: copia dados + itens cobertos + coberturas, marca `converted`, registra comissão e redireciona à apólice
+- [X] Implementar CRUD de apólices com filtros (status, ramo, seguradora, período)
+- [X] Registrar propostas/apólices/itens/coberturas no admin escopado ao tenant
 
 ### Sprint 7 — Sinistros, endossos e renovações
 

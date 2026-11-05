@@ -1,0 +1,44 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ policy.number }}{% endblock %}
+{% block page_title %}Detalhes da apólice{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Apólices</a></li><li class="breadcrumb-item" aria-current="page">{{ policy.number }}</li>{% endblock %}
+{% block page_actions %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:update' policy.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <section class="card stretch stretch-full">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div><h2 class="card-title mb-1">{{ policy.number }}</h2>{% if policy.status == 'active' %}<span class="badge bg-soft-success text-success">{{ policy.get_status_display }}</span>{% elif policy.status == 'expired' %}<span class="badge bg-soft-warning text-warning">{{ policy.get_status_display }}</span>{% else %}<span class="badge bg-soft-danger text-danger">{{ policy.get_status_display }}</span>{% endif %}</div>
+          {% if can_delete %}<a class="btn btn-sm btn-light text-danger" href="{% url 'policies:delete' policy.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}
+        </div>
+        <div class="card-body"><dl class="scsi-detail-grid">
+          <div><dt>Cliente</dt><dd><a href="{% url 'clients:detail' policy.client_id %}">{{ policy.client.name }}</a></dd></div>
+          <div><dt>Seguradora</dt><dd>{{ policy.insurance_company.name }}</dd></div>
+          <div><dt>Ramo</dt><dd>{{ policy.branch.name }}</dd></div>
+          <div><dt>Prêmio</dt><dd>R$ {{ policy.premium|floatformat:2 }}</dd></div>
+          <div><dt>Comissão da corretora</dt><dd>R$ {{ policy.commission_amount|floatformat:2 }} <span class="text-muted">({{ policy.commission_rate|floatformat:2 }}%)</span></dd></div>
+          <div><dt>Vigência</dt><dd>{{ policy.start_date|date:'d/m/Y' }} a {{ policy.end_date|date:'d/m/Y' }}</dd></div>
+          <div><dt>Proposta de origem</dt><dd>{% if policy.proposal %}<a href="{% url 'proposals:detail' policy.proposal_id %}">{{ policy.proposal.number }}</a>{% else %}Cadastro direto{% endif %}</dd></div>
+        </dl></div>
+      </section>
+
+      <section class="card stretch stretch-full mt-3">
+        <div class="card-header"><h2 class="card-title mb-0">Itens cobertos e coberturas</h2></div>
+        {% if policy.covered_items.all %}<div class="card-body">
+          {% for item in policy.covered_items.all %}<article class="border rounded p-3{% if not forloop.first %} mt-3{% endif %}">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2"><div><h3 class="fs-13 fw-semibold text-dark mb-1">{{ item.title }}</h3><span class="badge bg-gray-200 text-dark">{{ item.get_item_type_display }}</span></div><span class="fw-semibold">Valor segurado: R$ {{ item.insured_value|floatformat:2 }}</span></div>
+            {% if item.description %}<p class="fs-12 text-muted mt-3 mb-2">{{ item.description|linebreaksbr }}</p>{% endif %}
+            {% if item.attributes %}<details class="mt-2"><summary class="fs-12 fw-semibold">Atributos adicionais</summary><pre class="fs-12 mt-2 mb-0">{{ item.attributes|pprint }}</pre></details>{% endif %}
+            <div class="border-top mt-3 pt-3"><h4 class="fs-12 fw-semibold text-dark mb-2">Coberturas</h4>{% if item.coverages.all %}<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Cobertura</th><th>Descrição</th><th class="text-end">Limite</th></tr></thead><tbody>{% for coverage in item.coverages.all %}<tr><td>{{ coverage.name }}</td><td>{{ coverage.description|default:'—' }}</td><td class="text-end">R$ {{ coverage.insured_amount|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="fs-12 text-muted mb-0">Nenhuma cobertura informada.</p>{% endif %}</div>
+          </article>{% endfor %}
+        </div>{% else %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhum item coberto' description='Esta apólice foi cadastrada sem detalhamento de itens.' only %}</div>{% endif %}
+      </section>
+    </div>
+    <div class="col-12 col-xl-4">
+      <section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ policy.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ policy.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ policy.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section>
+      <section class="card stretch stretch-full mt-3"><div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div><div class="card-body">{% if policy.ai_summary %}<div class="scsi-ai-summary">{{ policy.ai_summary|linebreaksbr }}</div>{% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='O resumo inteligente ficará disponível em uma sprint futura.' only %}{% endif %}</div></section>
+    </div>
+  </div>
+{% endblock %}
