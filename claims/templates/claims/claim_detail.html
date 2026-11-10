@@ -1,0 +1,30 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ claim.number }}{% endblock %}
+{% block page_title %}Detalhes do sinistro{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'claims:list' %}">Sinistros</a></li><li class="breadcrumb-item" aria-current="page">{{ claim.number }}</li>{% endblock %}
+{% block page_actions %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'claims:update' claim.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Atualizar sinistro</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <section class="card stretch stretch-full">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div><h2 class="card-title mb-1">{{ claim.number }}</h2><span class="badge {% if claim.status == 'approved' or claim.status == 'paid' %}bg-soft-success text-success{% elif claim.status == 'rejected' or claim.status == 'closed' %}bg-soft-danger text-danger{% elif claim.status == 'in_analysis' or claim.status == 'partial' %}bg-soft-warning text-warning{% else %}bg-soft-primary text-primary{% endif %}">{{ claim.get_status_display }}</span></div>
+          {% if can_delete %}<a class="btn btn-sm btn-light text-danger" href="{% url 'claims:delete' claim.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}
+        </div>
+        <div class="card-body"><dl class="scsi-detail-grid">
+          <div><dt>Apólice</dt><dd><a href="{% url 'policies:detail' claim.policy_id %}">{{ claim.policy.number }}</a></dd></div>
+          <div><dt>Cliente</dt><dd>{{ claim.policy.client.name }}</dd></div>
+          <div><dt>Item coberto</dt><dd>{{ claim.covered_item.title }} <span class="badge bg-gray-200 text-dark">{{ claim.covered_item.get_item_type_display }}</span></dd></div>
+          <div><dt>Data da ocorrência</dt><dd>{{ claim.occurrence_date|date:'d/m/Y' }}</dd></div>
+          <div><dt>Valor estimado</dt><dd>R$ {{ claim.estimated_amount|floatformat:2 }}</dd></div>
+          <div><dt>Valor aprovado</dt><dd>{% if claim.approved_amount is not None %}R$ {{ claim.approved_amount|floatformat:2 }}{% else %}Ainda não informado{% endif %}</dd></div>
+          <div class="scsi-detail-wide"><dt>Descrição</dt><dd>{{ claim.description|linebreaksbr }}</dd></div>
+        </dl></div>
+      </section>
+      <section class="card stretch stretch-full mt-3"><div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div><div class="card-body">{% if claim.ai_summary %}<div class="scsi-ai-summary">{{ claim.ai_summary|linebreaksbr }}</div>{% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='O resumo inteligente ficará disponível em uma sprint futura.' only %}{% endif %}</div></section>
+    </div>
+    <div class="col-12 col-xl-4"><section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do aviso</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ claim.created_by.get_full_name }}</dd></div><div><dt>Comunicado em</dt><dd>{{ claim.reported_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ claim.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section></div>
+  </div>
+{% endblock %}

@@ -1653,12 +1653,12 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 7 — Sinistros, endossos e renovações
 
-- [ ] Criar app `claims` com `Claim` (FK `policy` + FK `covered_item` com validação de pertencimento ao item de apólice, status, valores, `ai_summary`)
-- [ ] Implementar CRUD de sinistros com fluxo de status e filtros
-- [ ] Criar app `endorsements` com `Endorsement` (sobre `Policy`: tipo, efetivação, `premium_delta`) e CRUD
-- [ ] Criar app `renewals` com `Renewal` (sobre `Policy`: datas, novo prêmio, status, `generated_policy` opcional) e CRUD
-- [ ] Implementar listagem de apólices próximas do vencimento (base das renovações)
-- [ ] Registrar sinistros/endossos/renovações no admin escopado ao tenant
+- [X] Criar app `claims` com `Claim` (FK `policy` + FK `covered_item` com validação de pertencimento ao item de apólice, status, valores, `ai_summary`)
+- [X] Implementar CRUD de sinistros com fluxo de status e filtros
+- [X] Criar app `endorsements` com `Endorsement` (sobre `Policy`: tipo, efetivação, `premium_delta`) e CRUD
+- [X] Criar app `renewals` com `Renewal` (sobre `Policy`: datas, novo prêmio, status, `generated_policy` opcional) e CRUD
+- [X] Implementar listagem de apólices próximas do vencimento (base das renovações)
+- [X] Registrar sinistros/endossos/renovações no admin escopado ao tenant
 
 ### Sprint 8 — Parceiros e comissionamento
 

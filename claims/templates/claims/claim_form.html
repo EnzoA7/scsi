@@ -1,0 +1,16 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Atualizar sinistro{% else %}Novo sinistro{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Atualizar sinistro{% else %}Abrir sinistro{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'claims:list' %}">Sinistros</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}{{ object.number }}{% else %}Novo aviso{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados do sinistro</h2></div>
+    <form method="post" novalidate>{% csrf_token %}<div class="card-body">
+      <div class="alert alert-info" role="note">Todo sinistro deve estar vinculado a um item coberto da apólice selecionada. A atualização da situação permite acompanhar a análise até o encerramento.</div>
+      {% include 'base/components/django_form_fields.html' %}
+      {% if object %}<p class="fs-12 text-muted mt-3 mb-0">Comunicado em {{ object.reported_at|date:'d/m/Y H:i' }}. O número do sinistro é gerado automaticamente.</p>{% else %}<p class="fs-12 text-muted mt-3 mb-0">O número e a data de comunicação serão registrados automaticamente ao salvar.</p>{% endif %}
+    </div><div class="card-footer d-flex justify-content-end gap-2"><a class="btn btn-light" href="{% if object %}{% url 'claims:detail' object.pk %}{% else %}{% url 'claims:list' %}{% endif %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar sinistro</button></div></form>
+  </section>
+{% endblock %}

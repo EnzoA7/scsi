@@ -1,0 +1,41 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Endossos{% endblock %}
+{% block page_title %}Endossos{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Endossos</li>{% endblock %}
+{% block page_actions %}{% if can_create %}<a class="btn btn-primary" href="{% url 'endorsements:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo endosso</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Alterações de apólice</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} endosso{{ page_obj.paginator.count|pluralize:'s' }} nas apólices visíveis.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar e filtrar endossos">
+        <label class="visually-hidden" for="endorsement-search">Buscar</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="endorsement-search" type="search" name="q" value="{{ query }}" placeholder="Endosso, tipo, apólice ou cliente"></div>
+        <label class="visually-hidden" for="endorsement-date-from">Efetivado a partir de</label><input class="form-control" id="endorsement-date-from" type="date" name="date_from" value="{{ date_from }}">
+        <label class="visually-hidden" for="endorsement-date-to">Efetivado até</label><input class="form-control" id="endorsement-date-to" type="date" name="date_to" value="{{ date_to }}">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or date_from or date_to %}<a class="btn btn-light" href="{% url 'endorsements:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if endorsements %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Endosso</th><th scope="col">Apólice / cliente</th><th scope="col">Tipo</th><th scope="col">Efetivação</th><th scope="col" class="text-end">Ajuste do prêmio</th><th scope="col" class="text-end">Ações</th></tr></thead>
+        <tbody>{% for endorsement in endorsements %}<tr>
+          <td><a class="fw-semibold" href="{% url 'endorsements:detail' endorsement.pk %}">{{ endorsement.number }}</a></td>
+          <td><a href="{% url 'policies:detail' endorsement.policy_id %}">{{ endorsement.policy.number }}</a><small class="d-block text-muted">{{ endorsement.policy.client.name }}</small></td>
+          <td>{{ endorsement.kind }}</td><td>{{ endorsement.effective_date|date:'d/m/Y' }}</td>
+          <td class="text-end {% if endorsement.premium_delta < 0 %}text-success{% elif endorsement.premium_delta > 0 %}text-warning{% endif %}">{% if endorsement.premium_delta > 0 %}+{% endif %}R$ {{ endorsement.premium_delta|floatformat:2 }}</td>
+          <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'endorsements:detail' endorsement.pk %}" aria-label="Abrir {{ endorsement.number }}"><i class="feather-eye" aria-hidden="true"></i></a><a class="btn btn-sm btn-light" href="{% url 'endorsements:update' endorsement.pk %}" aria-label="Editar {{ endorsement.number }}"><i class="feather-edit-2" aria-hidden="true"></i></a></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% include 'endorsements/partials/pagination.html' %}
+    {% else %}<div class="card-body">{% if query or date_from or date_to %}
+      {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum endosso encontrado' description='Ajuste a busca ou o período para ver outros resultados.' only %}
+    {% elif can_create %}
+      {% include 'base/components/empty_state.html' with icon='feather-file-plus' title='Nenhum endosso cadastrado' description='As alterações contratuais vinculadas às apólices aparecerão aqui.' action_url='/endorsements/new/' action_label='Registrar endosso' action_icon='feather-plus' only %}
+    {% else %}
+      {% include 'base/components/empty_state.html' with icon='feather-file-plus' title='Nenhum endosso disponível' description='Os endossos das apólices visíveis para seu perfil aparecerão aqui.' only %}
+    {% endif %}</div>{% endif %}
+  </section>
+{% endblock %}

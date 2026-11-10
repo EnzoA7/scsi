@@ -1,0 +1,9 @@
+{% if is_paginated %}
+  <nav class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2" aria-label="Paginação de renovações">
+    <span class="text-muted fs-12">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    <ul class="list-unstyled d-flex align-items-center gap-2 mb-0 pagination-common-style">
+      {% if page_obj.has_previous %}<li><a href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}" aria-label="Página anterior"><i class="bi bi-arrow-left" aria-hidden="true"></i></a></li>{% endif %}
+      {% if page_obj.has_next %}<li><a href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}" aria-label="Próxima página"><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>{% endif %}
+    </ul>
+  </nav>
+{% endif %}

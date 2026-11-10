@@ -132,7 +132,9 @@ class PolicyDetailView(LoginRequiredMixin, DetailView):
         """Load the policy and related data within the user's scope."""
         return Policy.objects.for_user(self.request.user).select_related(
             'proposal', 'client', 'insurance_company', 'branch', 'created_by'
-        ).prefetch_related('covered_items__coverages')
+        ).prefetch_related(
+            'covered_items__coverages', 'claims', 'endorsements', 'renewals'
+        )
 
     def get_context_data(self, **kwargs):
         """Provide edit and delete capabilities for the current policy."""

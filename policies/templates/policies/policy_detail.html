@@ -3,7 +3,7 @@
 {% block title %}{{ policy.number }}{% endblock %}
 {% block page_title %}Detalhes da apólice{% endblock %}
 {% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'policies:list' %}">Apólices</a></li><li class="breadcrumb-item" aria-current="page">{{ policy.number }}</li>{% endblock %}
-{% block page_actions %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:update' policy.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}{% endblock %}
+{% block page_actions %}<div class="d-flex flex-wrap gap-2">{% if user.brokerage_id %}<a class="btn btn-light-brand" href="{% url 'claims:create' %}?policy={{ policy.pk }}"><i class="feather-alert-circle me-1" aria-hidden="true"></i>Abrir sinistro</a><a class="btn btn-light-brand" href="{% url 'endorsements:create' %}?policy={{ policy.pk }}"><i class="feather-file-plus me-1" aria-hidden="true"></i>Novo endosso</a><a class="btn btn-light-brand" href="{% url 'renewals:create' %}?policy={{ policy.pk }}"><i class="feather-refresh-cw me-1" aria-hidden="true"></i>Planejar renovação</a>{% endif %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'policies:update' policy.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar apólice</a>{% endif %}</div>{% endblock %}
 
 {% block content %}
   <div class="row g-3">
@@ -34,6 +34,18 @@
             <div class="border-top mt-3 pt-3"><h4 class="fs-12 fw-semibold text-dark mb-2">Coberturas</h4>{% if item.coverages.all %}<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Cobertura</th><th>Descrição</th><th class="text-end">Limite</th></tr></thead><tbody>{% for coverage in item.coverages.all %}<tr><td>{{ coverage.name }}</td><td>{{ coverage.description|default:'—' }}</td><td class="text-end">R$ {{ coverage.insured_amount|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="fs-12 text-muted mb-0">Nenhuma cobertura informada.</p>{% endif %}</div>
           </article>{% endfor %}
         </div>{% else %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhum item coberto' description='Esta apólice foi cadastrada sem detalhamento de itens.' only %}</div>{% endif %}
+      </section>
+
+      <section class="card stretch stretch-full mt-3">
+        <div class="card-header"><h2 class="card-title mb-0">Sinistros, endossos e renovações</h2></div>
+        <div class="card-body">
+          <h3 class="fs-13 fw-semibold text-dark">Sinistros</h3>
+          {% if policy.claims.all %}<ul class="list-unstyled mb-3">{% for claim in policy.claims.all %}<li class="py-2 border-bottom"><a href="{% url 'claims:detail' claim.pk %}">{{ claim.number }}</a><span class="badge bg-soft-primary text-primary ms-2">{{ claim.get_status_display }}</span><small class="d-block text-muted">{{ claim.occurrence_date|date:'d/m/Y' }} · {{ claim.covered_item.title }}</small></li>{% endfor %}</ul>{% else %}<p class="fs-12 text-muted mb-3">Nenhum sinistro registrado.</p>{% endif %}
+          <h3 class="fs-13 fw-semibold text-dark">Endossos</h3>
+          {% if policy.endorsements.all %}<ul class="list-unstyled mb-3">{% for endorsement in policy.endorsements.all %}<li class="py-2 border-bottom"><a href="{% url 'endorsements:detail' endorsement.pk %}">{{ endorsement.number }}</a><small class="d-block text-muted">{{ endorsement.kind }} · {{ endorsement.effective_date|date:'d/m/Y' }}</small></li>{% endfor %}</ul>{% else %}<p class="fs-12 text-muted mb-3">Nenhum endosso registrado.</p>{% endif %}
+          <h3 class="fs-13 fw-semibold text-dark">Renovações</h3>
+          {% if policy.renewals.all %}<ul class="list-unstyled mb-0">{% for renewal in policy.renewals.all %}<li class="py-2 border-bottom"><a href="{% url 'renewals:detail' renewal.pk %}">{{ renewal.renewal_date|date:'d/m/Y' }}</a><span class="badge bg-soft-primary text-primary ms-2">{{ renewal.get_status_display }}</span><small class="d-block text-muted">Nova vigência até {{ renewal.new_end_date|date:'d/m/Y' }}</small></li>{% endfor %}</ul>{% else %}<p class="fs-12 text-muted mb-0">Nenhuma renovação planejada.</p>{% endif %}
+        </div>
       </section>
     </div>
     <div class="col-12 col-xl-4">

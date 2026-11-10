@@ -1,0 +1,22 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Renovação · {{ renewal.policy.number }}{% endblock %}
+{% block page_title %}Detalhes da renovação{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'renewals:list' %}">Renovações</a></li><li class="breadcrumb-item" aria-current="page">{{ renewal.policy.number }}</li>{% endblock %}
+{% block page_actions %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'renewals:update' renewal.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}{% endblock %}
+
+{% block content %}<div class="row g-3">
+  <div class="col-12 col-xl-8"><section class="card stretch stretch-full">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2"><div><h2 class="card-title mb-1">Renovação da apólice {{ renewal.policy.number }}</h2><span class="badge {% if renewal.status == 'done' %}bg-soft-success text-success{% elif renewal.status == 'canceled' %}bg-soft-danger text-danger{% elif renewal.status == 'scheduled' %}bg-soft-primary text-primary{% else %}bg-soft-warning text-warning{% endif %}">{{ renewal.get_status_display }}</span></div>{% if can_delete %}<a class="btn btn-sm btn-light text-danger" href="{% url 'renewals:delete' renewal.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}</div>
+    <div class="card-body"><dl class="scsi-detail-grid">
+      <div><dt>Cliente</dt><dd>{{ renewal.policy.client.name }}</dd></div>
+      <div><dt>Apólice de origem</dt><dd><a href="{% url 'policies:detail' renewal.policy_id %}">{{ renewal.policy.number }}</a></dd></div>
+      <div><dt>Data da renovação</dt><dd>{{ renewal.renewal_date|date:'d/m/Y' }}</dd></div>
+      <div><dt>Novo fim da vigência</dt><dd>{{ renewal.new_end_date|date:'d/m/Y' }}</dd></div>
+      <div><dt>Novo prêmio</dt><dd>R$ {{ renewal.new_premium|floatformat:2 }}</dd></div>
+      <div><dt>Nova apólice</dt><dd>{% if renewal.generated_policy %}<a href="{% url 'policies:detail' renewal.generated_policy_id %}">{{ renewal.generated_policy.number }}</a>{% else %}Ainda não vinculada{% endif %}</dd></div>
+      {% if renewal.notes %}<div class="scsi-detail-wide"><dt>Observações</dt><dd>{{ renewal.notes|linebreaksbr }}</dd></div>{% endif %}
+    </dl></div>
+  </section></div>
+  <div class="col-12 col-xl-4"><section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ renewal.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ renewal.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ renewal.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section></div>
+</div>{% endblock %}

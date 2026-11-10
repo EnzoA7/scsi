@@ -1,0 +1,26 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Apólices a vencer{% endblock %}
+{% block page_title %}Apólices a vencer{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'renewals:list' %}">Renovações</a></li><li class="breadcrumb-item" aria-current="page">Apólices a vencer</li>{% endblock %}
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'renewals:list' %}"><i class="feather-list me-1" aria-hidden="true"></i>Ver renovações</a>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Vencimentos próximos</h2><p class="text-muted fs-12 mb-0">Apólices ativas com fim de vigência entre {{ today|date:'d/m/Y' }} e {{ deadline|date:'d/m/Y' }}.</p></div>
+      <form class="scsi-list-filters" method="get" aria-label="Período de vencimento"><label class="form-label mb-0" for="due-days">Período</label><select class="form-select" id="due-days" name="days">{% for period in periods %}<option value="{{ period }}"{% if days == period %} selected{% endif %}>Próximos {{ period }} dias</option>{% endfor %}</select><button class="btn btn-light-brand" type="submit">Aplicar</button></form>
+    </div>
+    {% if policies %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Apólice</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Fim de vigência</th><th scope="col">Prêmio</th><th scope="col" class="text-end">Ação</th></tr></thead>
+        <tbody>{% for policy in policies %}<tr>
+          <td><a class="fw-semibold" href="{% url 'policies:detail' policy.pk %}">{{ policy.number }}</a></td><td>{{ policy.client.name }}</td><td>{{ policy.insurance_company.name }}<small class="d-block text-muted">{{ policy.branch.name }}</small></td>
+          <td>{% if policy.end_date == today %}<span class="badge bg-soft-warning text-warning">Hoje</span>{% else %}{{ policy.end_date|date:'d/m/Y' }}{% endif %}</td><td>R$ {{ policy.premium|floatformat:2 }}</td>
+          <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'renewals:create' %}?policy={{ policy.pk }}"><i class="feather-plus me-1" aria-hidden="true"></i>Planejar renovação</a></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% include 'renewals/partials/due_pagination.html' %}
+    {% else %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-calendar' title='Nenhuma apólice a vencer neste período' description='Amplie o período para consultar outros vencimentos ou volte à lista de renovações.' action_url='/renewals/' action_label='Ver renovações' action_icon='feather-list' only %}</div>{% endif %}
+  </section>
+{% endblock %}

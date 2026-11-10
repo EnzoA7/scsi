@@ -1,0 +1,21 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ endorsement.number }}{% endblock %}
+{% block page_title %}Detalhes do endosso{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'endorsements:list' %}">Endossos</a></li><li class="breadcrumb-item" aria-current="page">{{ endorsement.number }}</li>{% endblock %}
+{% block page_actions %}{% if can_edit %}<a class="btn btn-primary" href="{% url 'endorsements:update' endorsement.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a>{% endif %}{% endblock %}
+
+{% block content %}<div class="row g-3">
+  <div class="col-12 col-xl-8"><section class="card stretch stretch-full">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2"><div><h2 class="card-title mb-1">{{ endorsement.number }}</h2><span class="badge bg-soft-primary text-primary">{{ endorsement.kind }}</span></div>{% if can_delete %}<a class="btn btn-sm btn-light text-danger" href="{% url 'endorsements:delete' endorsement.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}</div>
+    <div class="card-body"><dl class="scsi-detail-grid">
+      <div><dt>Apólice</dt><dd><a href="{% url 'policies:detail' endorsement.policy_id %}">{{ endorsement.policy.number }}</a></dd></div>
+      <div><dt>Cliente</dt><dd>{{ endorsement.policy.client.name }}</dd></div>
+      <div><dt>Tipo de alteração</dt><dd>{{ endorsement.kind }}</dd></div>
+      <div><dt>Data de efetivação</dt><dd>{{ endorsement.effective_date|date:'d/m/Y' }}</dd></div>
+      <div><dt>Ajuste de prêmio</dt><dd>{% if endorsement.premium_delta > 0 %}+{% endif %}R$ {{ endorsement.premium_delta|floatformat:2 }}</dd></div>
+      <div class="scsi-detail-wide"><dt>Descrição</dt><dd>{{ endorsement.description|linebreaksbr }}</dd></div>
+    </dl></div>
+  </section></div>
+  <div class="col-12 col-xl-4"><section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ endorsement.created_by.get_full_name }}</dd></div><div><dt>Criado em</dt><dd>{{ endorsement.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ endorsement.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section></div>
+</div>{% endblock %}

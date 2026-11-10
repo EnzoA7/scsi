@@ -1,0 +1,51 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Sinistros{% endblock %}
+{% block page_title %}Sinistros{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Sinistros</li>{% endblock %}
+{% block page_actions %}{% if can_create %}<a class="btn btn-primary" href="{% url 'claims:create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo sinistro</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Acompanhamento de sinistros</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} sinistro{{ page_obj.paginator.count|pluralize:'s' }} nas apólices visíveis.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar e filtrar sinistros">
+        <label class="visually-hidden" for="claim-search">Buscar</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="claim-search" type="search" name="q" value="{{ query }}" placeholder="Sinistro, apólice, cliente ou item"></div>
+        <label class="visually-hidden" for="claim-status">Situação</label>
+        <select class="form-select" id="claim-status" name="status"><option value="">Todas as situações</option>{% for value,label in statuses %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="claim-date-from">Ocorrido a partir de</label><input class="form-control" id="claim-date-from" type="date" name="date_from" value="{{ date_from }}">
+        <label class="visually-hidden" for="claim-date-to">Ocorrido até</label><input class="form-control" id="claim-date-to" type="date" name="date_to" value="{{ date_to }}">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_status or date_from or date_to %}<a class="btn btn-light" href="{% url 'claims:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if claims %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Sinistro</th><th scope="col">Apólice / cliente</th><th scope="col">Item coberto</th><th scope="col">Ocorrência</th><th scope="col">Valor estimado</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>{% for claim in claims %}
+            <tr>
+              <td><a class="fw-semibold" href="{% url 'claims:detail' claim.pk %}">{{ claim.number }}</a></td>
+              <td><a href="{% url 'policies:detail' claim.policy_id %}">{{ claim.policy.number }}</a><small class="d-block text-muted">{{ claim.policy.client.name }}</small></td>
+              <td>{{ claim.covered_item.title }}</td>
+              <td>{{ claim.occurrence_date|date:'d/m/Y' }}</td>
+              <td>R$ {{ claim.estimated_amount|floatformat:2 }}</td>
+              <td>{% if claim.status == 'approved' or claim.status == 'paid' %}<span class="badge bg-soft-success text-success">{{ claim.get_status_display }}</span>{% elif claim.status == 'rejected' or claim.status == 'closed' %}<span class="badge bg-soft-danger text-danger">{{ claim.get_status_display }}</span>{% elif claim.status == 'in_analysis' or claim.status == 'partial' %}<span class="badge bg-soft-warning text-warning">{{ claim.get_status_display }}</span>{% else %}<span class="badge bg-soft-primary text-primary">{{ claim.get_status_display }}</span>{% endif %}</td>
+              <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'claims:detail' claim.pk %}" aria-label="Abrir {{ claim.number }}"><i class="feather-eye" aria-hidden="true"></i></a><a class="btn btn-sm btn-light" href="{% url 'claims:update' claim.pk %}" aria-label="Atualizar {{ claim.number }}"><i class="feather-edit-2" aria-hidden="true"></i></a></td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% include 'claims/partials/pagination.html' %}
+    {% else %}
+      <div class="card-body">{% if query or selected_status or date_from or date_to %}
+        {% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum sinistro encontrado' description='Ajuste a busca ou os filtros para ver outros resultados.' only %}
+      {% elif can_create %}
+        {% include 'base/components/empty_state.html' with icon='feather-alert-circle' title='Nenhum sinistro cadastrado' description='Os avisos relacionados a itens cobertos das apólices aparecerão aqui.' action_url='/claims/new/' action_label='Abrir sinistro' action_icon='feather-plus' only %}
+      {% else %}
+        {% include 'base/components/empty_state.html' with icon='feather-alert-circle' title='Nenhum sinistro disponível' description='Os sinistros das apólices visíveis para seu perfil aparecerão aqui.' only %}
+      {% endif %}</div>
+    {% endif %}
+  </section>
+{% endblock %}
