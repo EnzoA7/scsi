@@ -10,6 +10,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.dateparse import parse_date
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from base.attachments import get_attachment_context
 from insurers.models import Branch, InsuranceCompany
 
 from .forms import PolicyForm
@@ -154,6 +155,9 @@ class PolicyDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['can_edit'] = _editable_by(self.request.user, self.object)
         context['can_delete'] = _editable_by(self.request.user, self.object)
+        context.update(
+            get_attachment_context(self.request.user, self.object)
+        )
         return context
 
 

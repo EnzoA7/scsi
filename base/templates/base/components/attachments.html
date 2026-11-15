@@ -1,0 +1,44 @@
+<section class="card stretch stretch-full mt-3">
+  <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h2 class="card-title mb-0">Anexos</h2>
+    {% if can_upload_attachments %}
+      <form
+        method="post"
+        enctype="multipart/form-data"
+        action="{% url 'base:attachment_upload' attachment_entity_type attachment_entity_id %}"
+        class="d-flex flex-wrap align-items-center gap-2"
+      >
+        {% csrf_token %}
+        <label class="visually-hidden" for="attachment-files">Selecionar arquivos</label>
+        {{ attachment_upload_form.files }}
+        <button class="btn btn-sm btn-primary" type="submit">
+          <i class="feather-upload me-1" aria-hidden="true"></i>Anexar
+        </button>
+      </form>
+    {% endif %}
+  </div>
+  {% if attachments %}
+    <div class="list-group list-group-flush">
+      {% for attachment in attachments %}
+        <div class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="min-w-0">
+            <a
+              href="{% url 'base:attachment_download' attachment.pk %}"
+              class="fw-semibold text-truncate d-inline-block"
+              style="max-width: min(100%, 32rem)"
+            >
+              <i class="feather-paperclip me-1" aria-hidden="true"></i>{{ attachment.original_name }}
+            </a>
+            <small class="d-block text-muted">
+              {{ attachment.file_size }} bytes · Enviado por {{ attachment.uploaded_by.get_full_name }} · {{ attachment.created_at|date:'d/m/Y H:i' }}
+            </small>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body">
+      {% include 'base/components/empty_state.html' with icon='feather-paperclip' title='Nenhum anexo' description='Os arquivos autorizados para este cadastro aparecerão aqui.' only %}
+    </div>
+  {% endif %}
+</section>

@@ -1681,11 +1681,11 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 10 — Anexos e proteção de media
 
-- [ ] Criar `Attachment` em `base` com GenericForeignKey (clientes, propostas, apólices, sinistros) e storage privado
-- [ ] Implementar upload (vários formatos) com validação de tamanho/tipo nas quatro entidades
-- [ ] Implementar `AttachmentDownloadView` autenticada: verifica tenant + permissão sobre a entidade antes de servir o arquivo (FileResponse)
-- [ ] Garantir que nenhuma URL pública de media sirva arquivos (403/404 para acesso anônimo ou cross-tenant)
-- [ ] Exibir lista de anexos nas telas de detalhes das entidades
+- [X] Criar `Attachment` em `base` com GenericForeignKey (clientes, propostas, apólices, sinistros) e storage privado
+- [X] Implementar upload (vários formatos) com validação de tamanho/tipo nas quatro entidades
+- [X] Implementar `AttachmentDownloadView` autenticada: verifica tenant + permissão sobre a entidade antes de servir o arquivo (FileResponse)
+- [X] Garantir que nenhuma URL pública de media sirva arquivos (403/404 para acesso anônimo ou cross-tenant)
+- [X] Exibir lista de anexos nas telas de detalhes das entidades
 
 ### Sprint 11 — Relatórios e dashboard
 

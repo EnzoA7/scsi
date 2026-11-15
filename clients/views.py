@@ -14,6 +14,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from base.attachments import get_attachment_context
 from .forms import ClientForm
 from .models import Client, normalize_document
 
@@ -115,6 +116,7 @@ class ClientDetailView(LoginRequiredMixin, DetailView):
                 or self.request.user.role == 'owner'
             )
         )
+        context.update(get_attachment_context(self.request.user, self.object))
         return context
 
 

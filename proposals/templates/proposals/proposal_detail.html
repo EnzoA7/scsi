@@ -52,6 +52,7 @@
           </div>
         {% else %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-shield' title='Nenhum item coberto' description='Esta proposta não possui itens segurados cadastrados.' only %}</div>{% endif %}
       </section>
+      {% include 'base/components/attachments.html' %}
     </div>
     <div class="col-12 col-xl-4">
       <section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ proposal.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ proposal.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ proposal.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section>

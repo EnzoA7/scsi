@@ -10,6 +10,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.dateparse import parse_date
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from base.attachments import get_attachment_context
 from policies.models import Policy
 
 from .forms import ClaimForm
@@ -146,6 +147,9 @@ class ClaimDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context['can_edit'] = _can_manage(self.request.user, self.object)
         context['can_delete'] = context['can_edit']
+        context.update(
+            get_attachment_context(self.request.user, self.object)
+        )
         return context
 
 

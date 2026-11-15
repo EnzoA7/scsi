@@ -12,6 +12,7 @@ from django.utils.dateparse import parse_date
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from base.attachments import get_attachment_context
 from coverages.models import Coverage, CoveredItem
 from insurers.models import Branch, InsuranceCompany
 from policies.models import Policy
@@ -269,6 +270,7 @@ class ProposalDetailView(LoginRequiredMixin, DetailView):
             'missing_dates': not proposal.start_date or not proposal.end_date,
             'generated_policy': policy,
         })
+        context.update(get_attachment_context(self.request.user, proposal))
         return context
 
 

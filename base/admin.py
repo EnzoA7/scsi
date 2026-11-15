@@ -1,8 +1,12 @@
 """Admin filters and query restrictions for tenant-owned records."""
 
+from pathlib import Path
+
 from django.contrib import admin
 
 from accounts.models import Brokerage
+
+from .models import Attachment
 
 
 class TenantBrokerageFilter(admin.SimpleListFilter):
@@ -68,3 +72,44 @@ class TenantModelAdmin(admin.ModelAdmin):
         if not request.user.is_superuser:
             obj.brokerage = request.user.brokerage
         super().save_model(request, obj, form, change)
+
+
+@admin.register(Attachment)
+class AttachmentAdmin(TenantModelAdmin):
+    """Expose attachment metadata without creating a public file link."""
+
+    list_display = (
+        'original_name',
+        'file_size',
+        'brokerage',
+        'uploaded_by',
+        'created_at',
+    )
+    search_fields = ('original_name', 'uploaded_by__email')
+    readonly_fields = (
+        'brokerage',
+        'content_type',
+        'object_id',
+        'file_label',
+        'original_name',
+        'file_size',
+        'uploaded_by',
+        'created_at',
+        'updated_at',
+    )
+    fields = readonly_fields
+
+    @admin.display(description='arquivo armazenado')
+    def file_label(self, obj):
+        """Show only the private storage basename, never a public URL."""
+        return Path(obj.file.name).name if obj and obj.file else '—'
+
+    def has_add_permission(self, request):
+        """Require attachment uploads to pass through the validated workflow."""
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        """Keep attachment metadata read-only in Django admin."""
+        return request.method == 'GET' and super().has_view_permission(
+            request, obj
+        )

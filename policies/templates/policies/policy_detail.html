@@ -49,6 +49,7 @@
           {% if policy.renewals.all %}<ul class="list-unstyled mb-0">{% for renewal in policy.renewals.all %}<li class="py-2 border-bottom"><a href="{% url 'renewals:detail' renewal.pk %}">{{ renewal.renewal_date|date:'d/m/Y' }}</a><span class="badge bg-soft-primary text-primary ms-2">{{ renewal.get_status_display }}</span><small class="d-block text-muted">Nova vigência até {{ renewal.new_end_date|date:'d/m/Y' }}</small></li>{% endfor %}</ul>{% else %}<p class="fs-12 text-muted mb-0">Nenhuma renovação planejada.</p>{% endif %}
         </div>
       </section>
+      {% include 'base/components/attachments.html' %}
     </div>
     <div class="col-12 col-xl-4">
       <section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável</dt><dd>{{ policy.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ policy.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ policy.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section>
