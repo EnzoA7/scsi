@@ -27,12 +27,13 @@
     {% if policies %}
       <div class="table-responsive scsi-table-wrap scsi-record-table">
         <table class="table table-hover align-middle mb-0">
-          <thead><tr><th scope="col">Apólice</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Prêmio</th><th scope="col">Vigência</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <thead><tr><th scope="col">Apólice</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Responsáveis</th><th scope="col">Prêmio</th><th scope="col">Vigência</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
           <tbody>{% for policy in policies %}
             <tr>
               <td><a class="fw-semibold" href="{% url 'policies:detail' policy.pk %}">{{ policy.number }}</a>{% if policy.proposal %}<small class="d-block text-muted">Origem: {{ policy.proposal.number }}</small>{% endif %}</td>
               <td>{{ policy.client.name }}</td>
               <td>{{ policy.insurance_company.name }}<small class="d-block text-muted">{{ policy.branch.name }}</small></td>
+              <td>{{ policy.agent.name|default:'Direto' }}<small class="d-block text-muted">{{ policy.producer.name|default:'—' }}</small></td>
               <td>R$ {{ policy.premium|floatformat:2 }}</td>
               <td>{{ policy.start_date|date:'d/m/Y' }} – {{ policy.end_date|date:'d/m/Y' }}</td>
               <td>{% if policy.status == 'active' %}<span class="badge bg-soft-success text-success">{{ policy.get_status_display }}</span>{% elif policy.status == 'expired' %}<span class="badge bg-soft-warning text-warning">{{ policy.get_status_display }}</span>{% else %}<span class="badge bg-soft-danger text-danger">{{ policy.get_status_display }}</span>{% endif %}</td>

@@ -5,6 +5,7 @@ from django.db.models import Q
 
 from clients.models import Client
 from insurers.models import Branch, InsuranceCompany
+from partners.models import Agent, Producer
 from proposals.models import Proposal
 
 from .models import Policy
@@ -16,8 +17,9 @@ class PolicyForm(forms.ModelForm):
     class Meta:
         model = Policy
         fields = (
-            'proposal', 'client', 'insurance_company', 'branch', 'premium',
-            'commission_rate', 'start_date', 'end_date', 'status',
+            'proposal', 'client', 'insurance_company', 'branch', 'agent',
+            'producer', 'premium', 'commission_rate', 'start_date',
+            'end_date', 'status',
         )
         widgets = {
             'premium': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
@@ -52,6 +54,20 @@ class PolicyForm(forms.ModelForm):
             InsuranceCompany.objects.for_user(user).order_by('name')
         )
         self.fields['branch'].queryset = Branch.objects.for_user(user).order_by('name')
+        agent_queryset = Agent.objects.for_user(user).filter(is_active=True)
+        producer_queryset = Producer.objects.for_user(user).filter(is_active=True)
+        if self.instance.agent_id:
+            agent_queryset = Agent.objects.for_user(user).filter(
+                Q(is_active=True) | Q(pk=self.instance.agent_id)
+            )
+        if self.instance.producer_id:
+            producer_queryset = Producer.objects.for_user(user).filter(
+                Q(is_active=True) | Q(pk=self.instance.producer_id)
+            )
+        self.fields['agent'].required = False
+        self.fields['producer'].required = False
+        self.fields['agent'].queryset = agent_queryset.order_by('name')
+        self.fields['producer'].queryset = producer_queryset.order_by('name')
         for field in self.fields.values():
             field.widget.attrs['class'] = (
                 'form-select' if isinstance(field.widget, forms.Select) else 'form-control'

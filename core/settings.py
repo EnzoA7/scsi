@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'claims.apps.ClaimsConfig',
     'endorsements.apps.EndorsementsConfig',
     'renewals.apps.RenewalsConfig',
+    'partners.apps.PartnersConfig',
+    'commissions.apps.CommissionsConfig',
     'dj_control_room_base',
     'dj_celery_panel',
     'core.apps.CoreConfig',

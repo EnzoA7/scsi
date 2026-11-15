@@ -22,6 +22,14 @@ class ProposalQuerySet(TenantQuerySet):
             return queryset.none()
         if getattr(user, 'is_superuser', False) or getattr(user, 'role', None) == 'owner':
             return queryset
+        if getattr(user, 'role', None) == 'agent':
+            return queryset.filter(
+                Q(created_by=user)
+                | Q(agent__user=user)
+                | Q(producer__agent__user=user)
+            ).distinct()
+        if getattr(user, 'role', None) == 'producer':
+            return queryset.filter(Q(created_by=user) | Q(producer__user=user)).distinct()
         return queryset.filter(created_by=user)
 
 
@@ -64,6 +72,22 @@ class Proposal(TenantModel):
         on_delete=models.PROTECT,
         related_name='proposals',
         verbose_name='ramo',
+    )
+    agent = models.ForeignKey(
+        'partners.Agent',
+        on_delete=models.PROTECT,
+        related_name='proposals',
+        verbose_name='agente responsável',
+        null=True,
+        blank=True,
+    )
+    producer = models.ForeignKey(
+        'partners.Producer',
+        on_delete=models.PROTECT,
+        related_name='proposals',
+        verbose_name='produtor responsável',
+        null=True,
+        blank=True,
     )
     status = models.CharField(
         'situação', max_length=10, choices=Status.choices, default=Status.DRAFT
@@ -121,7 +145,9 @@ class Proposal(TenantModel):
             raise ValidationError(
                 {'end_date': _('A data final deve ser igual ou posterior à inicial.')}
             )
-        for field_name in ('client', 'insurance_company', 'branch'):
+        for field_name in (
+            'client', 'insurance_company', 'branch', 'agent', 'producer'
+        ):
             related = getattr(self, field_name, None)
             if (
                 related is not None
@@ -131,6 +157,19 @@ class Proposal(TenantModel):
                 raise ValidationError(
                     {field_name: _('Selecione um cadastro da sua corretora.')}
                 )
+        if self.producer_id:
+            producer_agent_id = self.producer.agent_id
+            if producer_agent_id and not self.agent_id:
+                self.agent = self.producer.agent
+            elif producer_agent_id != self.agent_id:
+                raise ValidationError({
+                    'producer': _('O produtor deve pertencer ao agente selecionado.')
+                })
+        if self.agent_id and self.producer_id:
+            if self.agent.commission_percent + self.producer.commission_percent > 100:
+                raise ValidationError({
+                    'producer': _('A soma dos repasses não pode ultrapassar 100%.')
+                })
         if (
             self.created_by_id
             and self.brokerage_id is not None

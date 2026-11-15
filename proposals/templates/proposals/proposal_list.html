@@ -27,12 +27,13 @@
     {% if proposals %}
       <div class="table-responsive scsi-table-wrap scsi-record-table">
         <table class="table table-hover align-middle mb-0">
-          <thead><tr><th scope="col">Proposta</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Prêmio</th><th scope="col">Vigência pretendida</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <thead><tr><th scope="col">Proposta</th><th scope="col">Cliente</th><th scope="col">Seguradora / ramo</th><th scope="col">Responsáveis</th><th scope="col">Prêmio</th><th scope="col">Vigência pretendida</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
           <tbody>{% for proposal in proposals %}
             <tr>
               <td><a class="fw-semibold" href="{% url 'proposals:detail' proposal.pk %}">{{ proposal.number }}</a><small class="d-block text-muted">{{ proposal.created_at|date:'d/m/Y' }}</small></td>
               <td>{{ proposal.client.name }}</td>
               <td>{{ proposal.insurance_company.name }}<small class="d-block text-muted">{{ proposal.branch.name }}</small></td>
+              <td>{{ proposal.agent.name|default:'Direto' }}<small class="d-block text-muted">{{ proposal.producer.name|default:'—' }}</small></td>
               <td>R$ {{ proposal.base_premium|floatformat:2 }}</td>
               <td>{% if proposal.start_date and proposal.end_date %}{{ proposal.start_date|date:'d/m/Y' }} – {{ proposal.end_date|date:'d/m/Y' }}{% else %}Não informada{% endif %}</td>
               <td>{% if proposal.status == 'approved' %}<span class="badge bg-soft-success text-success">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'rejected' or proposal.status == 'canceled' %}<span class="badge bg-soft-danger text-danger">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'submitted' %}<span class="badge bg-soft-primary text-primary">{{ proposal.get_status_display }}</span>{% elif proposal.status == 'converted' %}<span class="badge bg-soft-info text-info">{{ proposal.get_status_display }}</span>{% else %}<span class="badge bg-gray-200 text-dark">{{ proposal.get_status_display }}</span>{% endif %}</td>

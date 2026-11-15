@@ -1662,12 +1662,12 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 8 — Parceiros e comissionamento
 
-- [ ] Criar app `partners` com `Agent` (pessoa ou empresa) e `Producer` (FK opcional para agente; 1 agente → N produtores)
-- [ ] Implementar CRUDs de agentes e produtores com vínculo opcional a usuários (OneToOne)
-- [ ] Criar app `commissions` com `Commission` (corretora, por apólice) e `CommissionSplit` (agente/produtor, percentual e valor, status, `paid_at`)
-- [ ] Calcular e registrar comissão + repasses no "Gerar apólice" (percentuais configurados em agente/produtor)
-- [ ] Implementar telas de comissões/repasses por nível (corretora, agentes, produtores) com filtros
-- [ ] Registrar parceiros e comissões no admin escopado ao tenant
+- [X] Criar app `partners` com `Agent` (pessoa ou empresa) e `Producer` (FK opcional para agente; 1 agente → N produtores)
+- [X] Implementar CRUDs de agentes e produtores com vínculo opcional a usuários (OneToOne)
+- [X] Criar app `commissions` com `Commission` (corretora, por apólice) e `CommissionSplit` (agente/produtor, percentual e valor, status, `paid_at`)
+- [X] Calcular e registrar comissão + repasses no "Gerar apólice" (percentuais configurados em agente/produtor)
+- [X] Implementar telas de comissões/repasses por nível (corretora, agentes, produtores) com filtros
+- [X] Registrar parceiros e comissões no admin escopado ao tenant
 
 ### Sprint 9 — CRM (pipeline, kanban e grid)
 

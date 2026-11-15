@@ -22,7 +22,15 @@ class PolicyQuerySet(TenantQuerySet):
             return queryset.none()
         if getattr(user, 'is_superuser', False) or getattr(user, 'role', None) == 'owner':
             return queryset
-        return queryset.filter(created_by=user)
+        if getattr(user, 'role', None) == 'agent':
+            return queryset.filter(
+                Q(created_by=user)
+                | Q(agent__user=user)
+                | Q(producer__agent__user=user)
+            ).distinct()
+        if getattr(user, 'role', None) == 'producer':
+            return queryset.filter(Q(created_by=user) | Q(producer__user=user)).distinct()
+        return queryset.none()
 
 
 class PolicyManager(models.Manager.from_queryset(PolicyQuerySet)):
@@ -69,6 +77,22 @@ class Policy(TenantModel):
         on_delete=models.PROTECT,
         related_name='policies',
         verbose_name='ramo',
+    )
+    agent = models.ForeignKey(
+        'partners.Agent',
+        on_delete=models.PROTECT,
+        related_name='policies',
+        verbose_name='agente responsável',
+        null=True,
+        blank=True,
+    )
+    producer = models.ForeignKey(
+        'partners.Producer',
+        on_delete=models.PROTECT,
+        related_name='policies',
+        verbose_name='produtor responsável',
+        null=True,
+        blank=True,
     )
     premium = models.DecimalField(
         'prêmio',
@@ -132,7 +156,9 @@ class Policy(TenantModel):
             raise ValidationError(
                 {'end_date': _('O fim da vigência deve ser igual ou posterior ao início.')}
             )
-        for field_name in ('proposal', 'client', 'insurance_company', 'branch'):
+        for field_name in (
+            'proposal', 'client', 'insurance_company', 'branch', 'agent', 'producer'
+        ):
             related = getattr(self, field_name, None)
             if (
                 related is not None
@@ -142,6 +168,19 @@ class Policy(TenantModel):
                 raise ValidationError(
                     {field_name: _('Selecione um cadastro da sua corretora.')}
                 )
+        if self.proposal_id:
+            if self.agent_id is None and self.proposal.agent_id:
+                self.agent = self.proposal.agent
+            elif self.agent_id != self.proposal.agent_id:
+                raise ValidationError({
+                    'agent': _('O agente deve ser o mesmo da proposta de origem.')
+                })
+            if self.producer_id is None and self.proposal.producer_id:
+                self.producer = self.proposal.producer
+            elif self.producer_id != self.proposal.producer_id:
+                raise ValidationError({
+                    'producer': _('O produtor deve ser o mesmo da proposta de origem.')
+                })
         if self.proposal_id and any((
             self.client_id != self.proposal.client_id,
             self.insurance_company_id != self.proposal.insurance_company_id,
@@ -150,6 +189,19 @@ class Policy(TenantModel):
             raise ValidationError(
                 {'proposal': _('A apólice deve manter o cliente, a seguradora e o ramo da proposta de origem.')}
             )
+        if self.producer_id:
+            producer_agent_id = self.producer.agent_id
+            if producer_agent_id and not self.agent_id:
+                self.agent = self.producer.agent
+            elif producer_agent_id != self.agent_id:
+                raise ValidationError({
+                    'producer': _('O produtor deve pertencer ao agente selecionado.')
+                })
+        if self.agent_id and self.producer_id:
+            if self.agent.commission_percent + self.producer.commission_percent > 100:
+                raise ValidationError({
+                    'producer': _('A soma dos repasses não pode ultrapassar 100%.')
+                })
         if (
             self.created_by_id
             and self.brokerage_id is not None

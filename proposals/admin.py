@@ -24,8 +24,8 @@ class ProposalAdmin(TenantModelAdmin):
     def get_queryset(self, request):
         """Limit non-owner staff to proposals they created."""
         queryset = super().get_queryset(request)
-        if not request.user.is_superuser and request.user.role != 'owner':
-            queryset = queryset.filter(created_by=request.user)
+        if not request.user.is_superuser:
+            return Proposal.objects.for_user(request.user)
         return queryset
 
     def save_model(self, request, obj, form, change):

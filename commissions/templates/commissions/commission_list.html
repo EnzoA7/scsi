@@ -1,0 +1,43 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if user.role == 'owner' %}Comissões e repasses{% elif user.role == 'agent' %}Meus repasses{% else %}Minhas comissões{% endif %}{% endblock %}
+{% block page_title %}{% if user.role == 'owner' %}Comissões e repasses{% elif user.role == 'agent' %}Meus repasses{% else %}Minhas comissões{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Comissões</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">{% if owner %}Comissão da corretora e repasses{% else %}Repasses atribuídos{% endif %}</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} apólice{{ page_obj.paginator.count|pluralize:'s' }} no resultado.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Filtrar comissões e repasses">
+        <label class="visually-hidden" for="commission-search">Buscar</label><div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="commission-search" type="search" name="q" value="{{ query }}" placeholder="Apólice, cliente ou parceiro"></div>
+        <label class="visually-hidden" for="commission-level">Nível</label><select class="form-select" id="commission-level" name="level">{% for value,label in level_choices %}<option value="{{ value }}"{% if level == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="commission-status">Situação</label><select class="form-select" id="commission-status" name="status"><option value="">Todas as situações</option>{% for value,label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="commission-date-from">Criada a partir de</label><input class="form-control" id="commission-date-from" type="date" name="date_from" value="{{ date_from }}" aria-label="Criada a partir de">
+        <label class="visually-hidden" for="commission-date-to">Criada até</label><input class="form-control" id="commission-date-to" type="date" name="date_to" value="{{ date_to }}" aria-label="Criada até">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or status or date_from or date_to or level != 'all' %}<a class="btn btn-light" href="{% url 'commissions:list' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if commissions %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Apólice / cliente</th><th scope="col">Nível / beneficiário</th><th scope="col" class="text-end">Percentual</th><th scope="col" class="text-end">Valor</th><th scope="col">Situação</th><th scope="col">Data do pagamento</th>{% if owner %}<th scope="col" class="text-end">Ações</th>{% endif %}</tr></thead>
+        <tbody>{% for commission in commissions %}
+          {% if commission.show_brokerage %}<tr class="bg-soft-primary">
+            <td><a class="fw-semibold" href="{% url 'policies:detail' commission.policy_id %}">{{ commission.policy.number }}</a><small class="d-block text-muted">{{ commission.policy.client.name }} · {{ commission.created_at|date:'d/m/Y' }}</small></td>
+            <td><span class="fw-semibold">Corretora</span></td><td class="text-end">{{ commission.policy.commission_rate|floatformat:2 }}%</td><td class="text-end fw-semibold">R$ {{ commission.total_amount|floatformat:2 }}</td>
+            <td>{% if commission.status == 'paid' %}<span class="badge bg-soft-success text-success">Paga</span>{% else %}<span class="badge bg-soft-warning text-warning">Pendente</span>{% endif %}</td><td>{{ commission.paid_at|date:'d/m/Y'|default:'—' }}</td>
+            {% if owner %}<td class="text-end"><form method="post" action="{% url 'commissions:toggle_payment' commission.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light-brand" type="submit">{% if commission.status == 'paid' %}Reabrir{% else %}Marcar recebida{% endif %}</button></form></td>{% endif %}
+          </tr>{% endif %}
+          {% for split in commission.display_splits %}<tr>
+            <td><a class="fw-semibold" href="{% url 'policies:detail' commission.policy_id %}">{{ commission.policy.number }}</a><small class="d-block text-muted">{{ commission.policy.client.name }} · {{ commission.created_at|date:'d/m/Y' }}</small></td>
+            <td>{% if split.party_type == 'agent' %}Agente{% else %}Produtor{% endif %}<small class="d-block text-dark">{% if split.agent %}{{ split.agent.name }}{% else %}{{ split.producer.name }}{% endif %}</small></td>
+            <td class="text-end">{{ split.percent|floatformat:2 }}%</td><td class="text-end fw-semibold">R$ {{ split.amount|floatformat:2 }}</td>
+            <td>{% if split.status == 'paid' %}<span class="badge bg-soft-success text-success">Paga</span>{% else %}<span class="badge bg-soft-warning text-warning">Pendente</span>{% endif %}</td><td>{{ split.paid_at|date:'d/m/Y'|default:'—' }}</td>
+            {% if owner %}<td class="text-end"><form method="post" action="{% url 'commissions:toggle_split_payment' split.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light-brand" type="submit">{% if split.status == 'paid' %}Reabrir{% else %}Marcar paga{% endif %}</button></form></td>{% endif %}
+          </tr>{% endfor %}
+        {% endfor %}</tbody>
+      </table></div>
+      {% if is_paginated %}<nav class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2" aria-label="Paginação de comissões"><span class="text-muted fs-12">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div class="d-flex gap-2">{% if page_obj.has_previous %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if level %}&amp;level={{ level|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if level %}&amp;level={{ level|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}">Próxima</a>{% endif %}</div></nav>{% endif %}
+    {% else %}<div class="card-body">{% if query or status or date_from or date_to %}{% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhuma comissão encontrada' description='Ajuste a busca ou os filtros para consultar outros registros.' only %}{% elif owner %}{% include 'base/components/empty_state.html' with icon='feather-dollar-sign' title='Nenhuma comissão registrada' description='As comissões e os repasses serão criados ao gerar apólices com responsáveis atribuídos.' only %}{% else %}{% include 'base/components/empty_state.html' with icon='feather-dollar-sign' title='Nenhum repasse disponível' description='Os repasses associados às suas apólices aparecerão aqui.' only %}{% endif %}</div>{% endif %}
+  </section>
+{% endblock %}

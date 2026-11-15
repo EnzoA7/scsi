@@ -21,8 +21,10 @@
             <div><dt>Cliente</dt><dd><a href="{% url 'clients:detail' proposal.client_id %}">{{ proposal.client.name }}</a></dd></div>
             <div><dt>Seguradora</dt><dd>{{ proposal.insurance_company.name }}</dd></div>
             <div><dt>Ramo</dt><dd>{{ proposal.branch.name }}</dd></div>
+            <div><dt>Agente responsável</dt><dd>{{ proposal.agent.name|default:'Direto para a corretora' }}</dd></div>
+            <div><dt>Produtor responsável</dt><dd>{{ proposal.producer.name|default:'—' }}</dd></div>
             <div><dt>Prêmio</dt><dd>R$ {{ proposal.base_premium|floatformat:2 }}</dd></div>
-            <div><dt>Comissão da corretora</dt><dd>{{ proposal.commission_rate|floatformat:2 }}% <span class="text-muted">(estimada em R$ {{ proposal.estimated_commission|floatformat:2 }})</span></dd></div>
+            {% if user.role == 'owner' %}<div><dt>Comissão da corretora</dt><dd>{{ proposal.commission_rate|floatformat:2 }}% <span class="text-muted">(estimada em R$ {{ proposal.estimated_commission|floatformat:2 }})</span></dd></div>{% endif %}
             <div><dt>Vigência pretendida</dt><dd>{% if proposal.start_date and proposal.end_date %}{{ proposal.start_date|date:'d/m/Y' }} a {{ proposal.end_date|date:'d/m/Y' }}{% else %}Não informada{% endif %}</dd></div>
             <div class="scsi-detail-wide"><dt>Observações</dt><dd>{{ proposal.notes|linebreaksbr|default:'Nenhuma observação.' }}</dd></div>
           </dl>

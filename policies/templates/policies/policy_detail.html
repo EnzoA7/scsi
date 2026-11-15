@@ -17,8 +17,10 @@
           <div><dt>Cliente</dt><dd><a href="{% url 'clients:detail' policy.client_id %}">{{ policy.client.name }}</a></dd></div>
           <div><dt>Seguradora</dt><dd>{{ policy.insurance_company.name }}</dd></div>
           <div><dt>Ramo</dt><dd>{{ policy.branch.name }}</dd></div>
+          <div><dt>Agente responsável</dt><dd>{{ policy.agent.name|default:'Direto para a corretora' }}</dd></div>
+          <div><dt>Produtor responsável</dt><dd>{{ policy.producer.name|default:'—' }}</dd></div>
           <div><dt>Prêmio</dt><dd>R$ {{ policy.premium|floatformat:2 }}</dd></div>
-          <div><dt>Comissão da corretora</dt><dd>R$ {{ policy.commission_amount|floatformat:2 }} <span class="text-muted">({{ policy.commission_rate|floatformat:2 }}%)</span></dd></div>
+          {% if user.role == 'owner' %}<div><dt>Comissão da corretora</dt><dd>R$ {{ policy.commission_amount|floatformat:2 }} <span class="text-muted">({{ policy.commission_rate|floatformat:2 }}%)</span></dd></div>{% endif %}
           <div><dt>Vigência</dt><dd>{{ policy.start_date|date:'d/m/Y' }} a {{ policy.end_date|date:'d/m/Y' }}</dd></div>
           <div><dt>Proposta de origem</dt><dd>{% if policy.proposal %}<a href="{% url 'proposals:detail' policy.proposal_id %}">{{ policy.proposal.number }}</a>{% else %}Cadastro direto{% endif %}</dd></div>
         </dl></div>

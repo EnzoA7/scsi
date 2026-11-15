@@ -18,7 +18,18 @@ from .models import Policy
 
 def _editable_by(user, record):
     """Return whether the user may edit or delete the supplied record."""
-    return user.is_superuser or user.role == 'owner' or record.created_by_id == user.pk
+    return (
+        user.is_superuser
+        or user.role == 'owner'
+        or record.created_by_id == user.pk
+        or (record.agent_id and record.agent.user_id == user.pk)
+        or (record.producer_id and record.producer.user_id == user.pk)
+        or (
+            record.producer_id
+            and record.producer.agent_id
+            and record.producer.agent.user_id == user.pk
+        )
+    )
 
 
 class PolicyListView(LoginRequiredMixin, ListView):
@@ -32,7 +43,8 @@ class PolicyListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         """Filter tenant policies by the submitted search criteria."""
         queryset = Policy.objects.for_user(self.request.user).select_related(
-            'proposal', 'client', 'insurance_company', 'branch', 'created_by'
+            'proposal', 'client', 'insurance_company', 'branch', 'agent',
+            'producer__agent', 'created_by'
         )
         query = self.request.GET.get('q', '').strip()
         status = self.request.GET.get('status', '')
@@ -131,7 +143,8 @@ class PolicyDetailView(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         """Load the policy and related data within the user's scope."""
         return Policy.objects.for_user(self.request.user).select_related(
-            'proposal', 'client', 'insurance_company', 'branch', 'created_by'
+            'proposal', 'client', 'insurance_company', 'branch', 'agent',
+            'producer__agent', 'created_by'
         ).prefetch_related(
             'covered_items__coverages', 'claims', 'endorsements', 'renewals'
         )

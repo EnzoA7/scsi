@@ -22,7 +22,18 @@ from .models import Proposal
 
 def _editable_by(user, record):
     """Return whether the user may edit or delete the supplied record."""
-    return user.is_superuser or user.role == 'owner' or record.created_by_id == user.pk
+    return (
+        user.is_superuser
+        or user.role == 'owner'
+        or record.created_by_id == user.pk
+        or (record.agent_id and record.agent.user_id == user.pk)
+        or (record.producer_id and record.producer.user_id == user.pk)
+        or (
+            record.producer_id
+            and record.producer.agent_id
+            and record.producer.agent.user_id == user.pk
+        )
+    )
 
 
 def _build_item_editor(request, proposal):
@@ -103,7 +114,8 @@ class ProposalListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         """Filter proposals by tenant, search text, status, and date range."""
         queryset = Proposal.objects.for_user(self.request.user).select_related(
-            'client', 'insurance_company', 'branch', 'created_by'
+            'client', 'insurance_company', 'branch', 'agent', 'producer__agent',
+            'created_by'
         )
         query = self.request.GET.get('q', '').strip()
         status = self.request.GET.get('status', '')
@@ -146,6 +158,8 @@ class ProposalListView(LoginRequiredMixin, ListView):
             'insurers': InsuranceCompany.objects.for_user(self.request.user).order_by('name'),
             'can_create': bool(self.request.user.brokerage_id),
             'proposal_create_url': reverse('proposals:create'),
+            'can_manage': self.request.user.role == 'owner'
+            or self.request.user.is_superuser,
         })
         return context
 
@@ -234,7 +248,7 @@ class ProposalDetailView(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         """Load the proposal and nested records within the user's scope."""
         return Proposal.objects.for_user(self.request.user).select_related(
-            'client', 'insurance_company', 'branch', 'created_by'
+            'client', 'insurance_company', 'branch', 'agent', 'producer', 'created_by'
         ).prefetch_related('covered_items__coverages')
 
     def get_context_data(self, **kwargs):
@@ -315,6 +329,8 @@ class GeneratePolicyView(LoginRequiredMixin, View):
                     client=proposal.client,
                     insurance_company=proposal.insurance_company,
                     branch=proposal.branch,
+                    agent=proposal.agent,
+                    producer=proposal.producer,
                     premium=proposal.base_premium,
                     commission_rate=proposal.commission_rate,
                     start_date=proposal.start_date,

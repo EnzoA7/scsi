@@ -1,0 +1,37 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Agentes{% endblock %}
+{% block page_title %}Agentes{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Parceiros</li><li class="breadcrumb-item" aria-current="page">Agentes</li>{% endblock %}
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'partners:producers' %}"><i class="feather-users me-1" aria-hidden="true"></i>Produtores</a>{% if can_manage %}<a class="btn btn-primary" href="{% url 'partners:agent_create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo agente</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Agentes parceiros</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} agente{{ page_obj.paginator.count|pluralize:'s' }}.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar agentes">
+        <label class="visually-hidden" for="agent-search">Buscar agentes</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="agent-search" type="search" name="q" value="{{ query }}" placeholder="Nome, documento ou contato"></div>
+        <label class="visually-hidden" for="agent-status">Situação</label>
+        <select class="form-select" id="agent-status" name="status"><option value="">Todas as situações</option><option value="active"{% if selected_status == 'active' %} selected{% endif %}>Ativos</option><option value="inactive"{% if selected_status == 'inactive' %} selected{% endif %}>Inativos</option></select>
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_status %}<a class="btn btn-light" href="{% url 'partners:agents' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if agents %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Agente</th><th scope="col">Tipo / documento</th><th scope="col">Contato</th><th scope="col">Repasse</th><th scope="col">Equipe</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+        <tbody>{% for agent in agents %}<tr>
+          <td><span class="fw-semibold text-dark">{{ agent.name }}</span>{% if agent.user %}<small class="d-block text-muted">Usuário: {{ agent.user.email }}</small>{% endif %}</td>
+          <td>{% if agent.is_company %}Empresa{% else %}Pessoa{% endif %}<small class="d-block text-muted">{{ agent.document|default:'—' }}</small></td>
+          <td>{{ agent.email|default:'—' }}<small class="d-block text-muted">{{ agent.phone|default:'—' }}</small></td>
+          <td>{{ agent.commission_percent|floatformat:2 }}%</td>
+          <td><a href="{% url 'partners:producers' %}?agent={{ agent.pk }}">{{ agent.producer_count }} produtor{{ agent.producer_count|pluralize:'es' }}</a></td>
+          <td>{% if agent.is_active %}<span class="badge bg-soft-success text-success">Ativo</span>{% else %}<span class="badge bg-gray-200 text-dark">Inativo</span>{% endif %}</td>
+          <td class="text-end text-nowrap">{% if can_manage %}<a class="btn btn-sm btn-light" href="{% url 'partners:agent_update' agent.pk %}" aria-label="Editar {{ agent.name }}"><i class="feather-edit-2" aria-hidden="true"></i></a><form class="d-inline" method="post" action="{% url 'partners:agent_toggle' agent.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light-brand" type="submit">{% if agent.is_active %}Inativar{% else %}Ativar{% endif %}</button></form><a class="btn btn-sm btn-light text-danger" href="{% url 'partners:agent_delete' agent.pk %}" aria-label="Excluir {{ agent.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a>{% else %}<span class="text-muted fs-12">Somente leitura</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if is_paginated %}<nav class="card-footer d-flex justify-content-between" aria-label="Paginação de agentes"><span class="text-muted fs-12">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div class="d-flex gap-2">{% if page_obj.has_previous %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}">Próxima</a>{% endif %}</div></nav>{% endif %}
+    {% else %}<div class="card-body">{% if query or selected_status %}{% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum agente encontrado' description='Ajuste a busca ou os filtros para tentar novamente.' only %}{% elif can_manage %}{% include 'base/components/empty_state.html' with icon='feather-user-check' title='Nenhum agente cadastrado' description='Cadastre parceiros para organizar a produção e os repasses da corretora.' action_url='/partners/agents/new/' action_label='Cadastrar agente' action_icon='feather-plus' only %}{% else %}{% include 'base/components/empty_state.html' with icon='feather-user-check' title='Nenhum agente disponível' description='Os agentes visíveis para seu perfil aparecerão aqui.' only %}{% endif %}</div>{% endif %}
+  </section>
+{% endblock %}

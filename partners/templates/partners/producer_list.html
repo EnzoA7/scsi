@@ -1,0 +1,36 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Produtores{% endblock %}
+{% block page_title %}Produtores{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'partners:agents' %}">Parceiros</a></li><li class="breadcrumb-item" aria-current="page">Produtores</li>{% endblock %}
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'partners:agents' %}"><i class="feather-user-check me-1" aria-hidden="true"></i>Agentes</a>{% if can_manage %}<a class="btn btn-primary" href="{% url 'partners:producer_create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo produtor</a>{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="card-title mb-1">Produtores de seguros</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} produtor{{ page_obj.paginator.count|pluralize:'es' }}.</p></div>
+      <form class="scsi-list-filters" method="get" role="search" aria-label="Buscar produtores">
+        <label class="visually-hidden" for="producer-search">Buscar produtores</label>
+        <div class="input-group"><span class="input-group-text"><i class="feather-search" aria-hidden="true"></i></span><input class="form-control" id="producer-search" type="search" name="q" value="{{ query }}" placeholder="Nome, documento ou agente"></div>
+        <label class="visually-hidden" for="producer-agent">Agente</label><select class="form-select" id="producer-agent" name="agent"><option value="">Todos os agentes</option>{% for agent in agents %}<option value="{{ agent.pk }}"{% if selected_agent == agent.pk|stringformat:'s' %} selected{% endif %}>{{ agent.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="producer-status">Situação</label><select class="form-select" id="producer-status" name="status"><option value="">Todas as situações</option><option value="active"{% if selected_status == 'active' %} selected{% endif %}>Ativos</option><option value="inactive"{% if selected_status == 'inactive' %} selected{% endif %}>Inativos</option></select>
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_status or selected_agent %}<a class="btn btn-light" href="{% url 'partners:producers' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if producers %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Produtor</th><th scope="col">Agente</th><th scope="col">Documento / contato</th><th scope="col">Repasse</th><th scope="col">Situação</th><th scope="col" class="text-end">Ações</th></tr></thead>
+        <tbody>{% for producer in producers %}<tr>
+          <td><span class="fw-semibold text-dark">{{ producer.name }}</span>{% if producer.user %}<small class="d-block text-muted">Usuário: {{ producer.user.email }}</small>{% endif %}</td>
+          <td>{% if producer.agent %}<a href="{% url 'partners:producers' %}?agent={{ producer.agent_id }}">{{ producer.agent.name }}</a>{% else %}<span class="text-muted">Direto para a corretora</span>{% endif %}</td>
+          <td>{{ producer.document|default:'—' }}<small class="d-block text-muted">{{ producer.email|default:producer.phone|default:'—' }}</small></td>
+          <td>{{ producer.commission_percent|floatformat:2 }}%</td>
+          <td>{% if producer.is_active %}<span class="badge bg-soft-success text-success">Ativo</span>{% else %}<span class="badge bg-gray-200 text-dark">Inativo</span>{% endif %}</td>
+          <td class="text-end text-nowrap">{% if can_manage %}<a class="btn btn-sm btn-light" href="{% url 'partners:producer_update' producer.pk %}" aria-label="Editar {{ producer.name }}"><i class="feather-edit-2" aria-hidden="true"></i></a><form class="d-inline" method="post" action="{% url 'partners:producer_toggle' producer.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light-brand" type="submit">{% if producer.is_active %}Inativar{% else %}Ativar{% endif %}</button></form><a class="btn btn-sm btn-light text-danger" href="{% url 'partners:producer_delete' producer.pk %}" aria-label="Excluir {{ producer.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a>{% else %}<span class="text-muted fs-12">Somente leitura</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if is_paginated %}<nav class="card-footer d-flex justify-content-between" aria-label="Paginação de produtores"><span class="text-muted fs-12">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div class="d-flex gap-2">{% if page_obj.has_previous %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.previous_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}{% if selected_agent %}&amp;agent={{ selected_agent|urlencode }}{% endif %}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-light" href="?page={{ page_obj.next_page_number }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if selected_status %}&amp;status={{ selected_status|urlencode }}{% endif %}{% if selected_agent %}&amp;agent={{ selected_agent|urlencode }}{% endif %}">Próxima</a>{% endif %}</div></nav>{% endif %}
+    {% else %}<div class="card-body">{% if query or selected_status or selected_agent %}{% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhum produtor encontrado' description='Ajuste a busca ou os filtros para tentar novamente.' only %}{% elif can_manage %}{% include 'base/components/empty_state.html' with icon='feather-users' title='Nenhum produtor cadastrado' description='Cadastre produtores vinculados a um agente ou diretamente à corretora.' action_url='/partners/producers/new/' action_label='Cadastrar produtor' action_icon='feather-plus' only %}{% else %}{% include 'base/components/empty_state.html' with icon='feather-users' title='Nenhum produtor disponível' description='Os produtores visíveis para seu perfil aparecerão aqui.' only %}{% endif %}</div>{% endif %}
+  </section>
+{% endblock %}

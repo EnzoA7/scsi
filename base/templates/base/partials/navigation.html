@@ -31,16 +31,16 @@
 
         {% if user.role == 'owner' %}
           <li class="nxl-item nxl-caption"><label>Gestão da corretora</label></li>
-          <li class="nxl-item"><a href="/partners/agents/" class="nxl-link"><span class="nxl-micon"><i class="feather-user-check" aria-hidden="true"></i></span><span class="nxl-mtext">Agentes e produtores</span></a></li>
-          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Comissões</span></a></li>
+          <li class="nxl-item{% if request.resolver_match.namespace == 'partners' %} active{% endif %}"><a href="{% url 'partners:agents' %}" class="nxl-link"><span class="nxl-micon"><i class="feather-user-check" aria-hidden="true"></i></span><span class="nxl-mtext">Agentes e produtores</span></a></li>
+          <li class="nxl-item{% if request.resolver_match.namespace == 'commissions' %} active{% endif %}"><a href="{% url 'commissions:list' %}" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Comissões</span></a></li>
           <li class="nxl-item"><a href="/reports/" class="nxl-link"><span class="nxl-micon"><i class="feather-bar-chart-2" aria-hidden="true"></i></span><span class="nxl-mtext">Relatórios</span></a></li>
         {% elif user.role == 'agent' %}
           <li class="nxl-item nxl-caption"><label>Minha equipe</label></li>
-          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Meus repasses</span></a></li>
+           <li class="nxl-item{% if request.resolver_match.namespace == 'commissions' %} active{% endif %}"><a href="{% url 'commissions:list' %}" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Meus repasses</span></a></li>
           <li class="nxl-item"><a href="/reports/" class="nxl-link"><span class="nxl-micon"><i class="feather-bar-chart-2" aria-hidden="true"></i></span><span class="nxl-mtext">Relatórios</span></a></li>
         {% elif user.role == 'producer' %}
           <li class="nxl-item nxl-caption"><label>Minha carteira</label></li>
-          <li class="nxl-item"><a href="/commissions/" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Minhas comissões</span></a></li>
+           <li class="nxl-item{% if request.resolver_match.namespace == 'commissions' %} active{% endif %}"><a href="{% url 'commissions:list' %}" class="nxl-link"><span class="nxl-micon"><i class="feather-dollar-sign" aria-hidden="true"></i></span><span class="nxl-mtext">Minhas comissões</span></a></li>
         {% endif %}
 
         <li class="nxl-item nxl-caption"><label>Inteligência</label></li>

@@ -15,19 +15,19 @@ class PolicyAdmin(TenantModelAdmin):
 
     list_display = (
         'number', 'client', 'insurance_company', 'branch', 'status', 'premium',
-        'start_date', 'end_date',
+        'agent', 'producer', 'start_date', 'end_date',
     )
     list_filter = (*TenantModelAdmin.list_filter, 'status', 'branch', 'insurance_company')
-    search_fields = ('number', 'client__name', 'insurance_company__name')
-    list_select_related = ('proposal', 'client', 'insurance_company', 'branch', 'created_by')
+    search_fields = ('number', 'client__name', 'insurance_company__name', 'agent__name', 'producer__name')
+    list_select_related = ('proposal', 'client', 'insurance_company', 'branch', 'agent', 'producer', 'created_by')
     readonly_fields = ('created_by', 'commission_amount', 'ai_summary', 'created_at', 'updated_at')
     list_per_page = 50
 
     def get_queryset(self, request):
         """Limit non-owner staff to policies they created."""
         queryset = super().get_queryset(request)
-        if not request.user.is_superuser and request.user.role != 'owner':
-            queryset = queryset.filter(created_by=request.user)
+        if not request.user.is_superuser:
+            return Policy.objects.for_user(request.user)
         return queryset
 
     def save_model(self, request, obj, form, change):

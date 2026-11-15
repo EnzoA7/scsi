@@ -28,6 +28,8 @@ urlpatterns = [
     path('claims/', include('claims.urls')),
     path('endorsements/', include('endorsements.urls')),
     path('renewals/', include('renewals.urls')),
+    path('partners/', include('partners.urls')),
+    path('commissions/', include('commissions.urls')),
     path('insurers/', include('insurers.urls')),
     path('branches/', include('insurers.branch_urls')),
     path('admin/dj-celery-panel/', include('dj_celery_panel.urls')),

@@ -3,11 +3,13 @@
 import json
 
 from django import forms
+from django.db.models import Q
 from django.forms import inlineformset_factory
 
 from clients.models import Client
 from coverages.models import Coverage, CoveredItem
 from insurers.models import Branch, InsuranceCompany
+from partners.models import Agent, Producer
 
 from .models import Proposal
 
@@ -33,8 +35,9 @@ class ProposalForm(DuraluxModelForm):
     class Meta:
         model = Proposal
         fields = (
-            'client', 'insurance_company', 'branch', 'status', 'base_premium',
-            'commission_rate', 'start_date', 'end_date', 'notes',
+            'client', 'insurance_company', 'branch', 'agent', 'producer',
+            'status', 'base_premium', 'commission_rate', 'start_date',
+            'end_date', 'notes',
         )
         widgets = {
             'base_premium': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
@@ -70,6 +73,20 @@ class ProposalForm(DuraluxModelForm):
             InsuranceCompany.objects.for_user(user).order_by('name')
         )
         self.fields['branch'].queryset = Branch.objects.for_user(user).order_by('name')
+        agent_queryset = Agent.objects.for_user(user).filter(is_active=True)
+        producer_queryset = Producer.objects.for_user(user).filter(is_active=True)
+        if self.instance.agent_id:
+            agent_queryset = Agent.objects.for_user(user).filter(
+                Q(is_active=True) | Q(pk=self.instance.agent_id)
+            )
+        if self.instance.producer_id:
+            producer_queryset = Producer.objects.for_user(user).filter(
+                Q(is_active=True) | Q(pk=self.instance.producer_id)
+            )
+        self.fields['agent'].required = False
+        self.fields['producer'].required = False
+        self.fields['agent'].queryset = agent_queryset.order_by('name')
+        self.fields['producer'].queryset = producer_queryset.order_by('name')
 
 
 class CoveredItemForm(DuraluxModelForm):
