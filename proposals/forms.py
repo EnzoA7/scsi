@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.forms import inlineformset_factory
 
 from clients.models import Client
+from crm.models import Deal
 from coverages.models import Coverage, CoveredItem
 from insurers.models import Branch, InsuranceCompany
 from partners.models import Agent, Producer
@@ -35,7 +36,7 @@ class ProposalForm(DuraluxModelForm):
     class Meta:
         model = Proposal
         fields = (
-            'client', 'insurance_company', 'branch', 'agent', 'producer',
+            'client', 'deal', 'insurance_company', 'branch', 'agent', 'producer',
             'status', 'base_premium', 'commission_rate', 'start_date',
             'end_date', 'notes',
         )
@@ -49,6 +50,7 @@ class ProposalForm(DuraluxModelForm):
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
         labels = {
+            'deal': 'Negociação de origem (opcional)',
             'base_premium': 'Prêmio',
             'commission_rate': 'Alíquota de comissão (%)',
             'start_date': 'Início pretendido da vigência',
@@ -69,6 +71,10 @@ class ProposalForm(DuraluxModelForm):
             if choice[0] != Proposal.Status.CONVERTED
         )
         self.fields['client'].queryset = Client.objects.for_user(user).order_by('name')
+        self.fields['deal'].required = False
+        self.fields['deal'].queryset = Deal.objects.for_user(user).order_by(
+            'title'
+        )
         self.fields['insurance_company'].queryset = (
             InsuranceCompany.objects.for_user(user).order_by('name')
         )

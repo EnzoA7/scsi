@@ -1,0 +1,41 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{{ deal.title }}{% endblock %}
+{% block page_title %}Detalhes da negociação{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'crm:kanban' %}">CRM</a></li><li class="breadcrumb-item" aria-current="page">{{ deal.title }}</li>{% endblock %}
+{% block page_actions %}
+  {% if can_edit %}<a class="btn btn-light-brand" href="{% url 'crm:deal_update' deal.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Editar</a><a class="btn btn-light text-danger" href="{% url 'crm:deal_delete' deal.pk %}"><i class="feather-trash-2 me-1" aria-hidden="true"></i>Excluir</a>{% endif %}
+  {% if can_convert %}<form method="post" action="{% url 'crm:deal_convert' deal.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit"><i class="feather-file-plus me-1" aria-hidden="true"></i>Criar proposta</button></form>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <section class="card stretch stretch-full">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><div><h2 class="card-title mb-1">{{ deal.title }}</h2><span class="crm-color-swatch" style="background: {{ deal.stage.color }}" aria-hidden="true"></span><span class="badge bg-gray-200 text-dark">{{ deal.stage.name }}</span></div><a class="btn btn-sm btn-light" href="{% url 'crm:kanban' %}?pipeline={{ deal.stage.pipeline_id }}"><i class="feather-columns me-1" aria-hidden="true"></i>Abrir kanban</a></div>
+        <div class="card-body">
+          <dl class="scsi-detail-grid">
+            <div><dt>Pipeline</dt><dd>{{ deal.stage.pipeline.name }}</dd></div>
+            <div><dt>Cliente</dt><dd>{% if deal.client %}<a href="{% url 'clients:detail' deal.client_id %}">{{ deal.client.name }}</a>{% else %}Não informado{% endif %}</dd></div>
+            <div><dt>Seguradora</dt><dd>{{ deal.insurance_company.name|default:'Não informada' }}</dd></div>
+            <div><dt>Ramo</dt><dd>{{ deal.branch.name|default:'Não informado' }}</dd></div>
+            <div><dt>Agente responsável</dt><dd>{{ deal.agent.name|default:'—' }}</dd></div>
+            <div><dt>Produtor responsável</dt><dd>{{ deal.producer.name|default:'—' }}</dd></div>
+            <div><dt>Valor estimado</dt><dd>R$ {{ deal.value|floatformat:2 }}</dd></div>
+            <div><dt>Previsão de fechamento</dt><dd>{{ deal.expected_close_date|date:'d/m/Y'|default:'Não informada' }}</dd></div>
+            <div class="scsi-detail-wide"><dt>Descrição</dt><dd>{{ deal.description|linebreaksbr|default:'Nenhuma descrição.' }}</dd></div>
+          </dl>
+        </div>
+      </section>
+      <section class="card stretch stretch-full mt-3">
+        <div class="card-header"><h2 class="card-title mb-0">Propostas vinculadas</h2></div>
+        {% if proposals %}<div class="table-responsive scsi-table-wrap scsi-record-table"><table class="table table-hover align-middle mb-0"><thead><tr><th>Proposta</th><th>Situação</th><th>Prêmio</th><th></th></tr></thead><tbody>{% for proposal in proposals %}<tr><td><a class="fw-semibold" href="{% url 'proposals:detail' proposal.pk %}">{{ proposal.number }}</a></td><td>{{ proposal.get_status_display }}</td><td>R$ {{ proposal.base_premium|floatformat:2 }}</td><td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'proposals:detail' proposal.pk %}">Abrir</a></td></tr>{% endfor %}</tbody></table></div>
+        {% elif can_edit %}<div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-file-text' title='Nenhuma proposta vinculada' description='Preencha cliente, seguradora e ramo para criar a proposta a partir desta negociação.' only %}</div>{% else %}<div class="card-body"><p class="text-muted fs-12 mb-0">Nenhuma proposta vinculada.</p></div>{% endif %}
+      </section>
+    </div>
+    <div class="col-12 col-xl-4">
+      <section class="card stretch stretch-full"><div class="card-header"><h2 class="card-title mb-0">Informações do cadastro</h2></div><div class="card-body"><dl class="scsi-detail-stack"><div><dt>Responsável pelo cadastro</dt><dd>{{ deal.created_by.get_full_name }}</dd></div><div><dt>Criada em</dt><dd>{{ deal.created_at|date:'d/m/Y H:i' }}</dd></div><div><dt>Última atualização</dt><dd>{{ deal.updated_at|date:'d/m/Y H:i' }}</dd></div></dl></div></section>
+      <section class="card stretch stretch-full mt-3"><div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div><div class="card-body">{% if deal.ai_summary %}<div class="scsi-ai-summary">{{ deal.ai_summary|linebreaksbr }}</div>{% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='O resumo inteligente ficará disponível em uma sprint futura.' only %}{% endif %}</div></section>
+    </div>
+  </div>
+{% endblock %}

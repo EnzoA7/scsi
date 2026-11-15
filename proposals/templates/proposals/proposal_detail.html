@@ -19,6 +19,7 @@
         <div class="card-body">
           <dl class="scsi-detail-grid">
             <div><dt>Cliente</dt><dd><a href="{% url 'clients:detail' proposal.client_id %}">{{ proposal.client.name }}</a></dd></div>
+            {% if proposal.deal %}<div><dt>Negociação de origem</dt><dd><a href="{% url 'crm:deal_detail' proposal.deal_id %}">{{ proposal.deal.title }}</a></dd></div>{% endif %}
             <div><dt>Seguradora</dt><dd>{{ proposal.insurance_company.name }}</dd></div>
             <div><dt>Ramo</dt><dd>{{ proposal.branch.name }}</dd></div>
             <div><dt>Agente responsável</dt><dd>{{ proposal.agent.name|default:'Direto para a corretora' }}</dd></div>

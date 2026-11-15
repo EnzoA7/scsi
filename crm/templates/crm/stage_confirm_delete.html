@@ -1,0 +1,9 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Excluir etapa{% endblock %}
+{% block page_title %}Excluir etapa{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'crm:pipelines' %}">Pipelines</a></li><li class="breadcrumb-item" aria-current="page">Excluir etapa</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full"><div class="card-body"><div class="scsi-delete-confirmation"><span class="scsi-delete-icon"><i class="feather-trash-2" aria-hidden="true"></i></span><h2>Excluir “{{ object.name }}”?</h2><p>Negociações vinculadas precisam ser movidas para outra etapa antes da exclusão.</p><form method="post" class="d-flex gap-2">{% csrf_token %}<a class="btn btn-light" href="{% url 'crm:pipelines' %}">Cancelar</a><button class="btn btn-danger" type="submit">Excluir etapa</button></form></div></div></section>
+{% endblock %}

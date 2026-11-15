@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'renewals.apps.RenewalsConfig',
     'partners.apps.PartnersConfig',
     'commissions.apps.CommissionsConfig',
+    'crm.apps.CrmConfig',
     'dj_control_room_base',
     'dj_celery_panel',
     'core.apps.CoreConfig',

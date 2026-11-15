@@ -1,0 +1,15 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Renomear pipeline{% else %}Novo pipeline{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Renomear pipeline{% else %}Novo pipeline{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'crm:pipelines' %}">Pipelines</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar{% else %}Novo{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados do pipeline</h2></div>
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="card-body">{% include 'base/components/django_form_fields.html' %}{% if not object %}<p class="text-muted fs-12 mb-0">O novo pipeline será criado com as etapas iniciais do funil padrão. Você poderá renomear, reordenar e personalizar suas cores depois.</p>{% endif %}</div>
+      <div class="card-footer d-flex justify-content-end gap-2"><a class="btn btn-light" href="{% url 'crm:pipelines' %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar pipeline</button></div>
+    </form>
+  </section>
+{% endblock %}

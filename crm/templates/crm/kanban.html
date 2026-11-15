@@ -1,0 +1,71 @@
+{% extends 'base/base_authenticated.html' %}
+{% load static %}
+
+{% block title %}Negociações · Kanban{% endblock %}
+{% block page_title %}Negociações{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">CRM</li><li class="breadcrumb-item" aria-current="page">Kanban</li>{% endblock %}
+{% block page_actions %}
+  <div class="crm-inline-actions">
+    <a class="btn btn-light-brand" href="{% url 'crm:grid' %}"><i class="feather-list me-1" aria-hidden="true"></i>Visão grid</a>
+    {% if can_manage_pipelines %}<a class="btn btn-light" href="{% url 'crm:pipelines' %}"><i class="feather-settings me-1" aria-hidden="true"></i>Configurar pipeline</a>{% endif %}
+    {% if can_create %}<a class="btn btn-primary" href="{% url 'crm:deal_create' %}?pipeline={{ pipeline.pk }}"><i class="feather-plus me-1" aria-hidden="true"></i>Nova negociação</a>{% endif %}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="crm-toolbar">
+    <div>
+      <h2 class="fs-13 fw-semibold text-dark mb-1">{{ pipeline.name }}</h2>
+      <p class="text-muted fs-12 mb-0">Arraste os cartões entre etapas ou use o seletor para movê-los.</p>
+    </div>
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+      <label class="visually-hidden" for="crm-pipeline-picker">Pipeline</label>
+      <select class="form-select crm-pipeline-picker" id="crm-pipeline-picker" name="pipeline">
+        {% for option in pipelines %}<option value="{{ option.pk }}"{% if option.pk == pipeline.pk %} selected{% endif %}>{{ option.name }}{% if option.is_default %} · Padrão{% endif %}</option>{% endfor %}
+      </select>
+      <button class="btn btn-light-brand" type="submit">Abrir</button>
+    </form>
+  </div>
+
+  <div class="crm-board-scroll">
+    <form class="d-none" aria-hidden="true">{% csrf_token %}</form>
+    <div class="crm-board" data-crm-board data-move-url="{% url 'crm:deal_move' 0 %}">
+      {% for column in columns %}
+        <section class="crm-stage-column" data-stage-column="{{ column.stage.pk }}" style="--crm-stage-color: {{ column.stage.color }}" aria-labelledby="crm-stage-{{ column.stage.pk }}">
+          <header class="crm-stage-heading">
+            <h2 class="crm-stage-title" id="crm-stage-{{ column.stage.pk }}">{{ column.stage.name }}</h2>
+            <span class="crm-stage-count" data-stage-count="{{ column.stage.pk }}" aria-label="{{ column.count }} negociações">{{ column.count }}</span>
+          </header>
+          <p class="crm-stage-total" data-stage-total="{{ column.stage.pk }}">R$ {{ column.total|floatformat:2 }}</p>
+          <div class="crm-kanban-list" data-stage-list="{{ column.stage.pk }}">
+            {% for card in column.deals %}
+              {% with deal=card.deal %}
+                <article class="crm-deal-card" data-deal-card data-deal-id="{{ deal.pk }}" data-deal-value="{{ deal.value|floatformat:'2u' }}" data-stage-id="{{ column.stage.pk }}" draggable="{% if card.can_edit %}true{% else %}false{% endif %}"{% if card.can_edit %} aria-grabbed="false"{% endif %}>
+                  <a class="crm-deal-card-title" href="{% url 'crm:deal_detail' deal.pk %}">{{ deal.title }}</a>
+                  <div class="crm-deal-meta">
+                    {% if deal.client %}<span><i class="feather-user me-1" aria-hidden="true"></i>{{ deal.client.name }}</span>{% endif %}
+                    {% if deal.insurance_company %}<span><i class="feather-briefcase me-1" aria-hidden="true"></i>{{ deal.insurance_company.name }}{% if deal.branch %} · {{ deal.branch.name }}{% endif %}</span>{% endif %}
+                    {% if deal.agent or deal.producer %}<span><i class="feather-users me-1" aria-hidden="true"></i>{% if deal.producer %}{{ deal.producer.name }}{% elif deal.agent %}{{ deal.agent.name }}{% endif %}</span>{% endif %}
+                    {% if deal.expected_close_date %}<span><i class="feather-calendar me-1" aria-hidden="true"></i>{{ deal.expected_close_date|date:'d/m/Y' }}</span>{% endif %}
+                  </div>
+                  <div class="crm-deal-card-footer"><span class="text-muted fs-11">Valor estimado</span><strong class="fs-12 text-dark">R$ {{ deal.value|floatformat:2 }}</strong></div>
+                  {% if card.can_edit %}
+                    <label class="visually-hidden" for="move-deal-{{ deal.pk }}">Mover {{ deal.title }} para</label>
+                    <select class="form-select crm-deal-move" id="move-deal-{{ deal.pk }}" data-deal-stage-select aria-label="Mover {{ deal.title }} para outra etapa">
+                      {% for option in stages %}<option value="{{ option.pk }}"{% if option.pk == column.stage.pk %} selected{% endif %}>{{ option.name }}</option>{% endfor %}
+                    </select>
+                  {% endif %}
+                </article>
+              {% endwith %}
+            {% empty %}
+              <div class="crm-stage-empty text-center text-muted fs-11 py-3" data-stage-empty>Solte uma negociação aqui</div>
+            {% endfor %}
+          </div>
+        </section>
+      {% empty %}
+        <div class="card"><div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-layers' title='Nenhuma etapa configurada' description='Adicione etapas para começar a acompanhar as negociações.' only %}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+  <script defer src="{% static 'crm/js/kanban.js' %}"></script>
+{% endblock %}

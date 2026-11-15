@@ -1,0 +1,34 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Configurar pipelines{% endblock %}
+{% block page_title %}Pipelines{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'crm:kanban' %}">CRM</a></li><li class="breadcrumb-item" aria-current="page">Pipelines</li>{% endblock %}
+{% block page_actions %}<a class="btn btn-light-brand" href="{% url 'crm:kanban' %}"><i class="feather-columns me-1" aria-hidden="true"></i>Voltar ao kanban</a><a class="btn btn-primary" href="{% url 'crm:pipeline_create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Novo pipeline</a>{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    {% for pipeline in pipelines %}
+      <div class="col-12">
+        <section class="card stretch stretch-full">
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div><h2 class="card-title mb-1">{{ pipeline.name }}{% if pipeline.is_default %} <span class="badge bg-soft-primary text-primary ms-1">Padrão</span>{% endif %}</h2><p class="text-muted fs-12 mb-0">{{ pipeline.stages.count }} etapa{{ pipeline.stages.count|pluralize }} · {{ pipeline.stages.all|length }} no funil</p></div>
+            <div class="crm-inline-actions">
+              <a class="btn btn-light" href="{% url 'crm:kanban' %}?pipeline={{ pipeline.pk }}"><i class="feather-eye me-1" aria-hidden="true"></i>Abrir kanban</a>
+              <a class="btn btn-light-brand" href="{% url 'crm:pipeline_update' pipeline.pk %}"><i class="feather-edit-2 me-1" aria-hidden="true"></i>Renomear</a>
+              {% if not pipeline.is_default %}<form method="post" action="{% url 'crm:pipeline_default' pipeline.pk %}">{% csrf_token %}<button class="btn btn-light" type="submit">Definir como padrão</button></form><a class="btn btn-sm btn-light text-danger" href="{% url 'crm:pipeline_delete' pipeline.pk %}" aria-label="Excluir {{ pipeline.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a>{% endif %}
+            </div>
+          </div>
+          <div class="table-responsive scsi-table-wrap scsi-record-table">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th scope="col">Ordem</th><th scope="col">Etapa</th><th scope="col">Resultado</th><th scope="col" class="text-end">Ações</th></tr></thead>
+              <tbody>{% for stage in pipeline.stages.all %}<tr><td>{{ stage.order }}</td><td><span class="crm-color-swatch" style="background: {{ stage.color }}" aria-hidden="true"></span><span class="fw-semibold">{{ stage.name }}</span></td><td>{% if stage.is_won %}<span class="badge bg-soft-success text-success">Ganha</span>{% elif stage.is_lost %}<span class="badge bg-soft-danger text-danger">Perdida</span>{% else %}<span class="badge bg-gray-200 text-dark">Em andamento</span>{% endif %}</td><td class="text-end text-nowrap"><a class="btn btn-sm btn-light-brand" href="{% url 'crm:stage_update' stage.pk %}" aria-label="Editar {{ stage.name }}"><i class="feather-edit-2" aria-hidden="true"></i></a><a class="btn btn-sm btn-light text-danger" href="{% url 'crm:stage_delete' stage.pk %}" aria-label="Excluir {{ stage.name }}"><i class="feather-trash-2" aria-hidden="true"></i></a></td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted py-4">Nenhuma etapa cadastrada.</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          <div class="card-footer"><a class="btn btn-sm btn-light-brand" href="{% url 'crm:stage_create' pipeline.pk %}"><i class="feather-plus me-1" aria-hidden="true"></i>Adicionar etapa</a></div>
+        </section>
+      </div>
+    {% empty %}
+      <div class="col-12"><section class="card"><div class="card-body">{% include 'base/components/empty_state.html' with icon='feather-layers' title='Nenhum pipeline cadastrado' description='Crie um pipeline para organizar as negociações da corretora.' action_url='/crm/pipelines/new/' action_label='Criar pipeline' action_icon='feather-plus' only %}</div></section></div>
+    {% endfor %}
+  </div>
+{% endblock %}

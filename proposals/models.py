@@ -61,6 +61,14 @@ class Proposal(TenantModel):
         related_name='proposals',
         verbose_name='cliente',
     )
+    deal = models.ForeignKey(
+        'crm.Deal',
+        on_delete=models.PROTECT,
+        related_name='proposals',
+        verbose_name='negociação de origem',
+        null=True,
+        blank=True,
+    )
     insurance_company = models.ForeignKey(
         'insurers.InsuranceCompany',
         on_delete=models.PROTECT,
@@ -146,7 +154,8 @@ class Proposal(TenantModel):
                 {'end_date': _('A data final deve ser igual ou posterior à inicial.')}
             )
         for field_name in (
-            'client', 'insurance_company', 'branch', 'agent', 'producer'
+            'client', 'deal', 'insurance_company', 'branch', 'agent',
+            'producer'
         ):
             related = getattr(self, field_name, None)
             if (

@@ -1,0 +1,15 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}{% if object %}Editar negociação{% else %}Nova negociação{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Editar negociação{% else %}Nova negociação{% endif %}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item"><a href="{% url 'crm:kanban' %}">CRM</a></li><li class="breadcrumb-item" aria-current="page">{% if object %}Editar{% else %}Nova negociação{% endif %}</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-form-card">
+    <div class="card-header"><h2 class="card-title mb-0">Dados da negociação</h2><p class="text-muted fs-12 mb-0 mt-1">Cliente, seguradora e ramo podem ser adicionados depois; são necessários para converter o negócio em proposta.</p></div>
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="pipeline" value="{{ form.pipeline.pk }}">
+      <div class="card-body">{% include 'base/components/django_form_fields.html' %}</div>
+      <div class="card-footer d-flex justify-content-end gap-2"><a class="btn btn-light" href="{% if object %}{% url 'crm:deal_detail' object.pk %}{% else %}{% url 'crm:kanban' %}?pipeline={{ form.pipeline.pk }}{% endif %}">Cancelar</a><button class="btn btn-primary" type="submit"><i class="feather-save me-1" aria-hidden="true"></i>Salvar negociação</button></div>
+    </form>
+  </section>
+{% endblock %}

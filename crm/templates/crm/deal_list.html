@@ -1,0 +1,65 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Negociações · Grid{% endblock %}
+{% block page_title %}Negociações{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">CRM</li><li class="breadcrumb-item" aria-current="page">Grid</li>{% endblock %}
+{% block page_actions %}
+  <div class="crm-view-switch" aria-label="Modo de visualização">
+    <a href="{% url 'crm:kanban' %}" aria-label="Visão kanban"><i class="feather-columns me-1" aria-hidden="true"></i>Kanban</a>
+    <a href="{% url 'crm:grid' %}" aria-current="page" aria-label="Visão grid"><i class="feather-list me-1" aria-hidden="true"></i>Grid</a>
+  </div>
+  {% if can_manage_pipelines %}<a class="btn btn-light" href="{% url 'crm:pipelines' %}"><i class="feather-settings me-1" aria-hidden="true"></i>Pipeline</a>{% endif %}
+  {% if can_create %}<a class="btn btn-primary" href="{% url 'crm:deal_create' %}"><i class="feather-plus me-1" aria-hidden="true"></i>Nova negociação</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full">
+    <div class="card-header">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div><h2 class="card-title mb-1">Negociações da corretora</h2><p class="text-muted fs-12 mb-0">{{ page_obj.paginator.count }} registro{{ page_obj.paginator.count|pluralize }} no resultado.</p></div>
+        <div class="crm-view-switch" aria-label="Modo de visualização"><a href="{% url 'crm:kanban' %}"><i class="feather-columns me-1" aria-hidden="true"></i>Kanban</a><a href="{% url 'crm:grid' %}" aria-current="page"><i class="feather-list me-1" aria-hidden="true"></i>Grid</a></div>
+      </div>
+      <form class="scsi-list-filters crm-filter-grid" method="get" role="search" aria-label="Filtrar negociações">
+        <label class="visually-hidden" for="deal-search">Buscar negociação</label>
+        <input class="form-control" id="deal-search" type="search" name="q" value="{{ query }}" placeholder="Negociação, cliente ou responsável">
+        <label class="visually-hidden" for="deal-pipeline">Pipeline</label>
+        <select class="form-select" id="deal-pipeline" name="pipeline"><option value="">Todos os pipelines</option>{% for option in pipelines %}<option value="{{ option.pk }}"{% if selected_pipeline == option.pk|stringformat:'s' %} selected{% endif %}>{{ option.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="deal-stage">Etapa</label>
+        <select class="form-select" id="deal-stage" name="stage"><option value="">Todas as etapas</option>{% for option in stages %}<option value="{{ option.pk }}"{% if selected_stage == option.pk|stringformat:'s' %} selected{% endif %}>{{ option.pipeline.name }} · {{ option.name }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="deal-responsible">Responsável</label>
+        <select class="form-select" id="deal-responsible" name="responsible"><option value="">Todos os responsáveis</option>{% for value,label in responsible_choices %}<option value="{{ value }}"{% if selected_responsible == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label class="visually-hidden" for="deal-date-from">Previsão a partir de</label>
+        <input class="form-control" id="deal-date-from" type="date" name="date_from" value="{{ date_from }}" aria-label="Previsão de fechamento a partir de">
+        <label class="visually-hidden" for="deal-date-to">Previsão até</label>
+        <input class="form-control" id="deal-date-to" type="date" name="date_to" value="{{ date_to }}" aria-label="Previsão de fechamento até">
+        <label class="visually-hidden" for="deal-value-min">Valor mínimo</label>
+        <input class="form-control" id="deal-value-min" type="number" min="0" step="0.01" name="value_min" value="{{ value_min }}" placeholder="Valor mínimo">
+        <label class="visually-hidden" for="deal-value-max">Valor máximo</label>
+        <input class="form-control" id="deal-value-max" type="number" min="0" step="0.01" name="value_max" value="{{ value_max }}" placeholder="Valor máximo">
+        <button class="btn btn-light-brand" type="submit">Filtrar</button>
+        {% if query or selected_pipeline or selected_stage or selected_responsible or date_from or date_to or value_min or value_max %}<a class="btn btn-light" href="{% url 'crm:grid' %}">Limpar</a>{% endif %}
+      </form>
+    </div>
+    {% if deal_rows %}
+      <div class="table-responsive scsi-table-wrap scsi-record-table">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Negociação / cliente</th><th scope="col">Pipeline / etapa</th><th scope="col">Seguradora / ramo</th><th scope="col">Responsável</th><th scope="col">Fechamento</th><th scope="col" class="text-end">Valor</th><th scope="col" class="text-end">Ações</th></tr></thead>
+          <tbody>{% for row in deal_rows %}{% with deal=row.deal %}
+            <tr>
+              <td><a class="fw-semibold" href="{% url 'crm:deal_detail' deal.pk %}">{{ deal.title }}</a><small class="d-block text-muted">{{ deal.client.name|default:'Sem cliente vinculado' }}</small></td>
+              <td><span class="crm-color-swatch" style="background: {{ deal.stage.color }}" aria-hidden="true"></span>{{ deal.stage.pipeline.name }}<small class="d-block text-muted">{{ deal.stage.name }}</small></td>
+              <td>{{ deal.insurance_company.name|default:'—' }}<small class="d-block text-muted">{{ deal.branch.name|default:'—' }}</small></td>
+              <td>{% if deal.producer %}{{ deal.producer.name }}{% elif deal.agent %}{{ deal.agent.name }}{% else %}{{ deal.created_by.get_short_name }}{% endif %}</td>
+              <td>{{ deal.expected_close_date|date:'d/m/Y'|default:'—' }}</td>
+              <td class="text-end fw-semibold">R$ {{ deal.value|floatformat:2 }}</td>
+              <td class="text-end text-nowrap"><a class="btn btn-sm btn-light" href="{% url 'crm:deal_detail' deal.pk %}" aria-label="Ver {{ deal.title }}"><i class="feather-eye" aria-hidden="true"></i></a>{% if row.can_edit %}<a class="btn btn-sm btn-light-brand" href="{% url 'crm:deal_update' deal.pk %}" aria-label="Editar {{ deal.title }}"><i class="feather-edit-2" aria-hidden="true"></i></a>{% endif %}</td>
+            </tr>
+          {% endwith %}{% endfor %}</tbody>
+        </table>
+      </div>
+      {% if is_paginated %}<nav class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2" aria-label="Paginação das negociações"><span class="text-muted fs-12">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div class="d-flex gap-2">{% if page_obj.has_previous %}<a class="btn btn-sm btn-light" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}{% if page_obj.has_next %}<a class="btn btn-sm btn-light" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</div></nav>{% endif %}
+    {% else %}
+      <div class="card-body">{% if query or selected_pipeline or selected_stage or selected_responsible or date_from or date_to or value_min or value_max %}{% include 'base/components/empty_state.html' with icon='feather-search' title='Nenhuma negociação encontrada' description='Ajuste os filtros ou a busca para consultar outros registros.' only %}{% else %}{% include 'base/components/empty_state.html' with icon='feather-target' title='Nenhuma negociação cadastrada' description='Crie uma negociação para acompanhar o processo comercial no kanban ou nesta grade.' action_url='/crm/deals/new/' action_label='Criar negociação' action_icon='feather-plus' only %}{% endif %}</div>
+    {% endif %}
+  </section>
+{% endblock %}

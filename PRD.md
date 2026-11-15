@@ -1671,13 +1671,13 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 9 — CRM (pipeline, kanban e grid)
 
-- [ ] Criar app `crm` com `Pipeline` (padrão por corretora), `PipelineStage` (nome, cor, ordem, flags won/lost) e `Deal` (posição, valor, `ai_summary`)
-- [ ] Criar pipeline padrão automaticamente no onboarding da corretora
-- [ ] Implementar CRUD de pipeline/etapas (nome, cor, ordem) para customização
-- [ ] Implementar visão **kanban** com colunas por etapa e **cards arrastáveis** (drag and drop → endpoint AJAX `DealMoveView` persistindo etapa e posição)
-- [ ] Implementar visão **grid** com filtros (responsável, etapa, período, valor)
-- [ ] Implementar conversão de negócio em proposta (deal → proposta) [P1]
-- [ ] Registrar CRM no admin escopado ao tenant
+- [X] Criar app `crm` com `Pipeline` (padrão por corretora), `PipelineStage` (nome, cor, ordem, flags won/lost) e `Deal` (posição, valor, `ai_summary`)
+- [X] Criar pipeline padrão automaticamente no onboarding da corretora
+- [X] Implementar CRUD de pipeline/etapas (nome, cor, ordem) para customização
+- [X] Implementar visão **kanban** com colunas por etapa e **cards arrastáveis** (drag and drop → endpoint AJAX `DealMoveView` persistindo etapa e posição)
+- [X] Implementar visão **grid** com filtros (responsável, etapa, período, valor)
+- [X] Implementar conversão de negócio em proposta (deal → proposta) [P1]
+- [X] Registrar CRM no admin escopado ao tenant
 
 ### Sprint 10 — Anexos e proteção de media
 
