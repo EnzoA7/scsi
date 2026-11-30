@@ -23,12 +23,6 @@ class LandingView(TemplateView):
     template_name = 'accounts/landing.html'
 
 
-class DashboardView(TemplateView):
-    """Initial authenticated workspace; domain dashboards arrive in later sprints."""
-
-    template_name = 'base/dashboard.html'
-
-
 @method_decorator(login_required, name='dispatch')
 class ThemePreferenceView(View):
     """Persist the current user's light/dark interface preference."""

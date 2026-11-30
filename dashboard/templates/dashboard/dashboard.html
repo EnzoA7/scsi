@@ -1,0 +1,146 @@
+{% extends 'base/base_authenticated.html' %}
+{% load static %}
+
+{% block title %}Painel{% endblock %}
+{% block page_title %}Painel da corretora{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Painel</li>{% endblock %}
+
+{% block content %}
+  <section class="scsi-welcome-card card stretch stretch-full mb-3" aria-labelledby="dashboard-welcome-title">
+    <div class="card-body">
+      <div class="scsi-welcome-copy">
+        <span class="badge bg-soft-primary text-primary mb-3">Visão da corretora</span>
+        <h2 id="dashboard-welcome-title">Olá, {{ user.get_short_name }}.</h2>
+        <p>Acompanhe a carteira, a produção e os pontos que precisam de atenção em um só lugar.</p>
+      </div>
+      <div class="scsi-welcome-art" aria-hidden="true"><i class="feather-bar-chart-2"></i></div>
+    </div>
+  </section>
+
+  <section class="card stretch stretch-full mb-3" aria-labelledby="dashboard-filters-title">
+    <div class="card-header"><h2 class="card-title mb-0" id="dashboard-filters-title">Filtrar painel</h2></div>
+    <div class="card-body">
+      <form method="get" class="scsi-analytics-filter-grid">
+        {% for field in filter_form %}
+          <div class="scsi-form-field">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<span class="text-danger fs-11">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="scsi-analytics-filter-actions">
+          <button class="btn btn-primary" type="submit"><i class="feather-filter me-1" aria-hidden="true"></i>Aplicar filtros</button>
+          <a class="btn btn-light-brand" href="{% url 'dashboard:home' %}">Limpar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="row g-3 g-xl-4 mb-3">
+    {% for kpi in dashboard.kpis %}
+      <div class="col-12 col-sm-6 col-xxl-3">
+        <article class="card stretch stretch-full scsi-dashboard-kpi">
+          <div class="card-body">
+            <div class="scsi-dashboard-kpi-icon bg-soft-{{ kpi.color }} text-{{ kpi.color }}" aria-hidden="true"><i class="{{ kpi.icon }}"></i></div>
+            <div class="scsi-dashboard-kpi-label">{{ kpi.label }}</div>
+            <div class="scsi-dashboard-kpi-value">{% if 'R$' in kpi.label %}R$ {{ kpi.value|floatformat:2 }}{% else %}{{ kpi.value }}{% endif %}</div>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 g-xl-4">
+    <div class="col-12 col-xxl-8">
+      <section class="card stretch stretch-full" aria-labelledby="monthly-chart-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="monthly-chart-title">Prêmios e comissões por mês</h2></div>
+        <div class="card-body">
+          <div class="scsi-chart" id="monthly-chart" role="img" aria-label="Evolução mensal de prêmios e comissões"></div>
+          <p class="scsi-chart-empty" data-chart-empty="monthly">Sem movimentação no período selecionado.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xxl-4">
+      <section class="card stretch stretch-full" aria-labelledby="branch-chart-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="branch-chart-title">Apólices por ramo</h2></div>
+        <div class="card-body">
+          <div class="scsi-chart" id="branch-chart" role="img" aria-label="Distribuição das apólices ativas por ramo"></div>
+          <p class="scsi-chart-empty" data-chart-empty="branches">Sem apólices ativas no período.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card stretch stretch-full" aria-labelledby="claims-chart-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="claims-chart-title">Sinistros por situação</h2></div>
+        <div class="card-body">
+          <div class="scsi-chart" id="claims-chart" role="img" aria-label="Sinistros abertos por situação"></div>
+          <p class="scsi-chart-empty" data-chart-empty="claims">Nenhum sinistro aberto no recorte.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card stretch stretch-full" aria-labelledby="insurers-chart-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="insurers-chart-title">Top seguradoras por prêmio</h2></div>
+        <div class="card-body">
+          <div class="scsi-chart" id="insurers-chart" role="img" aria-label="Seguradoras com maior prêmio ativo"></div>
+          <p class="scsi-chart-empty" data-chart-empty="insurers">Sem prêmios ativos no período.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card stretch stretch-full" aria-labelledby="productivity-chart-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="productivity-chart-title">Produtividade por agente e produtor</h2></div>
+        <div class="card-body">
+          <div class="scsi-chart" id="productivity-chart" role="img" aria-label="Apólices ativas por agente e produtor"></div>
+          <p class="scsi-chart-empty" data-chart-empty="productivity">Sem produção atribuída no período.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card stretch stretch-full" aria-labelledby="funnel-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="funnel-title">Funil de negociações</h2></div>
+        <div class="card-body">
+          {% if dashboard.funnel %}
+            <ol class="scsi-funnel-list">
+              {% for stage in dashboard.funnel %}
+                <li class="scsi-funnel-level">
+                  <span class="scsi-funnel-name">{{ stage.name }}</span>
+                  <span class="scsi-funnel-bar-track"><span class="scsi-funnel-bar" style="--funnel-width: {{ stage.width }}%; --funnel-color: {{ stage.color }}"></span></span>
+                  <strong>{{ stage.count }}</strong>
+                  <span class="scsi-funnel-rate" aria-label="Conversão: {{ stage.rate }}">{{ stage.rate }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+            <p class="scsi-analytics-note">{{ dashboard.funnel_note }}</p>
+          {% else %}
+            {% include 'base/components/empty_state.html' with icon='feather-target' title='Funil ainda vazio' description='As etapas do pipeline aparecerão aqui quando a corretora configurar o CRM.' only %}
+          {% endif %}
+        </div>
+      </section>
+    </div>
+    <div class="col-12">
+      <section class="card stretch stretch-full" aria-labelledby="insights-title">
+        <div class="card-header"><h2 class="card-title mb-0" id="insights-title">Insights que merecem atenção</h2></div>
+        <div class="card-body">
+          {% if dashboard.insights %}
+            <div class="scsi-insights-grid">
+              {% for insight in dashboard.insights %}
+                <a class="scsi-insight-card border-{{ insight.variant }}" href="{{ insight.url }}">
+                  <span class="scsi-insight-icon bg-soft-{{ insight.variant }} text-{{ insight.variant }}" aria-hidden="true"><i class="{{ insight.icon }}"></i></span>
+                  <span><strong>{{ insight.title }}</strong><small>{{ insight.message }}</small></span>
+                  <i class="feather-chevron-right ms-auto" aria-hidden="true"></i>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            {% include 'base/components/empty_state.html' with icon='feather-check-circle' title='Tudo em dia' description='Não encontramos alertas de concentração, vencimento ou falta de movimentação neste recorte.' only %}
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  {{ dashboard.charts|json_script:'dashboard-chart-data' }}
+  <script defer src="{% static 'design_system/refs/duralux/js/apexcharts.min.js' %}"></script>
+  <script defer src="{% static 'dashboard/dashboard.js' %}"></script>
+{% endblock %}

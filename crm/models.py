@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from base.models import TenantModel, TenantQuerySet
@@ -265,3 +266,105 @@ class Deal(TenantModel):
     def __str__(self):
         """Return the deal title for relationship labels."""
         return self.title
+
+
+class DealStageHistoryQuerySet(TenantQuerySet):
+    """Limit history rows to transitions for deals visible to a user."""
+
+    def for_user(self, user):
+        """Return only transitions belonging to the user's visible deals."""
+        queryset = super().for_user(user)
+        if not getattr(user, 'is_authenticated', False):
+            return queryset.none()
+        return queryset.filter(
+            deal__in=Deal.objects.for_user(user).values('pk')
+        )
+
+
+class DealStageHistoryManager(
+    models.Manager.from_queryset(DealStageHistoryQuerySet)
+):
+    """Expose role-aware history visibility on the default manager."""
+
+    def for_user(self, user):
+        """Return stage history rows visible to the supplied user."""
+        return self.get_queryset().for_user(user)
+
+
+class DealStageHistory(TenantModel):
+    """Audit a deal's movement between ordered stages in its pipeline."""
+
+    deal = models.ForeignKey(
+        Deal,
+        on_delete=models.CASCADE,
+        related_name='stage_history',
+        verbose_name='negociação',
+    )
+    from_stage = models.ForeignKey(
+        PipelineStage,
+        on_delete=models.PROTECT,
+        related_name='outgoing_deal_history',
+        verbose_name='etapa anterior',
+        null=True,
+        blank=True,
+    )
+    to_stage = models.ForeignKey(
+        PipelineStage,
+        on_delete=models.PROTECT,
+        related_name='incoming_deal_history',
+        verbose_name='nova etapa',
+    )
+    moved_at = models.DateTimeField('movido em', default=timezone.now)
+
+    objects = DealStageHistoryManager()
+
+    class Meta:
+        ordering = ('moved_at', 'pk')
+        verbose_name = 'movimentação de negociação'
+        verbose_name_plural = 'movimentações de negociações'
+        indexes = [
+            models.Index(
+                fields=('brokerage', 'moved_at'),
+                name='crm_history_tenant_move_idx',
+            ),
+            models.Index(
+                fields=('deal', 'moved_at'),
+                name='crm_history_deal_move_idx',
+            ),
+        ]
+
+    def clean(self):
+        """Require the deal and its stages to belong to one tenant pipeline."""
+        super().clean()
+        related_fields = ('deal', 'from_stage', 'to_stage')
+        for field_name in related_fields:
+            related = getattr(self, field_name, None)
+            if (
+                related is not None
+                and self.brokerage_id is not None
+                and related.brokerage_id != self.brokerage_id
+            ):
+                raise ValidationError({
+                    field_name: _('Selecione um registro da sua corretora.')
+                })
+        if self.deal_id and self.to_stage_id:
+            pipeline_id = self.deal.stage.pipeline_id
+            if self.to_stage.pipeline_id != pipeline_id:
+                raise ValidationError({
+                    'to_stage': _('A etapa deve pertencer ao pipeline da negociação.')
+                })
+        if self.from_stage_id and self.to_stage_id:
+            if self.from_stage.pipeline_id != self.to_stage.pipeline_id:
+                raise ValidationError({
+                    'from_stage': _('As etapas devem pertencer ao mesmo pipeline.')
+                })
+
+    def save(self, *args, **kwargs):
+        """Validate tenant and pipeline ownership before recording movement."""
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        """Describe a deal's stage transition for audit and admin screens."""
+        previous = self.from_stage.name if self.from_stage_id else 'Início'
+        return f'{self.deal}: {previous} → {self.to_stage.name}'

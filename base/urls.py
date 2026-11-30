@@ -3,13 +3,12 @@
 from django.urls import path
 
 from .attachment_views import AttachmentDownloadView, AttachmentUploadView
-from .views import DashboardView, LandingView, ThemePreferenceView
+from .views import LandingView, ThemePreferenceView
 
 app_name = 'base'
 
 urlpatterns = [
     path('', LandingView.as_view(), name='landing'),
-    path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path(
         'preferences/theme/',
         ThemePreferenceView.as_view(),

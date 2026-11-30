@@ -28,7 +28,7 @@ from partners.models import Agent, Producer
 from proposals.models import Proposal
 
 from .forms import DealForm, PipelineForm, PipelineStageForm
-from .models import Deal, Pipeline, PipelineStage
+from .models import Deal, DealStageHistory, Pipeline, PipelineStage
 from .permissions import can_manage_deal
 from .services import create_default_stages, ensure_default_pipeline
 
@@ -861,6 +861,13 @@ class DealMoveView(LoginRequiredMixin, View):
             Deal.objects.bulk_update(
                 destination, ('stage', 'position', 'updated_at')
             )
+            if source_stage_id != target_stage_id:
+                DealStageHistory.objects.create(
+                    brokerage_id=deal.brokerage_id,
+                    deal=deal,
+                    from_stage_id=source_stage_id,
+                    to_stage_id=target_stage_id,
+                )
 
             visible_counts = {
                 stage_id: _deal_queryset(request.user)

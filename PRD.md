@@ -1689,14 +1689,14 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 11 — Relatórios e dashboard
 
-- [ ] Criar app `reports` com menu e tela dedicados + filtros comuns (período, seguradora, ramo, agente, produtor, status)
-- [ ] Implementar exportação **CSV** (nativo, BOM UTF-8) para todos os relatórios
-- [ ] Implementar exportação **PDF** com **ReportLab** (tabelas, cabeçalho, filtros aplicados) e operações com **PyPDF**
-- [ ] Implementar relatórios: carteira, produção, prêmios por seguradora/ramo, comissões e repasses, sinistros, renovações/vencimentos, funil
-- [ ] Criar app `dashboard` com KPIs escopados ao tenant/papel
-- [ ] Implementar gráficos: evolução mensal (prêmios/comissões), apólices por ramo, sinistros por status, top seguradoras, produtividade por produtor/agente
-- [ ] Implementar **gráfico de funil de negociações/leads com níveis** (barra por etapa do pipeline, contagem e conversão, cores das etapas) [P0]
-- [ ] Implementar bloco de insights automáticos (concentrações, vencimentos em 30 dias, sinistros parados, deals sem movimentação)
+- [X] Criar app `reports` com menu e tela dedicados + filtros comuns (período, seguradora, ramo, agente, produtor, status)
+- [X] Implementar exportação **CSV** (nativo, BOM UTF-8) para todos os relatórios
+- [X] Implementar exportação **PDF** com **ReportLab** (tabelas, cabeçalho, filtros aplicados) e operações com **PyPDF**
+- [X] Implementar relatórios: carteira, produção, prêmios por seguradora/ramo, comissões e repasses, sinistros, renovações/vencimentos, funil
+- [X] Criar app `dashboard` com KPIs escopados ao tenant/papel
+- [X] Implementar gráficos: evolução mensal (prêmios/comissões), apólices por ramo, sinistros por status, top seguradoras, produtividade por produtor/agente
+- [X] Implementar **gráfico de funil de negociações/leads com níveis** (barra por etapa do pipeline, contagem e conversão, cores das etapas) [P0]
+- [X] Implementar bloco de insights automáticos (concentrações, vencimentos em 30 dias, sinistros parados, deals sem movimentação)
 
 ### Sprint 12 — Notificações e UX assíncrona
 

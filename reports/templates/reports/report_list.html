@@ -1,0 +1,107 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Relatórios{% endblock %}
+{% block page_title %}Relatórios{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Relatórios</li>{% endblock %}
+{% block page_actions %}
+  <div class="scsi-report-actions">
+    <a class="btn btn-light-brand btn-sm" href="{{ export_csv_url }}"><i class="feather-download me-1" aria-hidden="true"></i>CSV</a>
+    <a class="btn btn-primary btn-sm" href="{{ export_pdf_url }}"><i class="feather-file-text me-1" aria-hidden="true"></i>PDF</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ export_all_pdf_url }}"><i class="feather-layers me-1" aria-hidden="true"></i>PDF consolidado</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="scsi-welcome-card card stretch stretch-full mb-3" aria-labelledby="reports-intro-title">
+    <div class="card-body">
+      <div class="scsi-welcome-copy">
+        <span class="badge bg-soft-primary text-primary mb-3">Análises da carteira</span>
+        <h2 id="reports-intro-title">Informação para decidir melhor.</h2>
+        <p>Explore produção, carteira, comissões, sinistros, renovações e negociações. Os resultados e as exportações respeitam seu papel e os dados visíveis da corretora.</p>
+      </div>
+      <div class="scsi-welcome-art" aria-hidden="true"><i class="feather-pie-chart"></i></div>
+    </div>
+  </section>
+
+  <nav class="scsi-report-nav" aria-label="Tipos de relatório">
+    {% for item in report_links %}
+      <a href="{{ item.url }}"{% if item.slug == report_slug %} aria-current="page"{% endif %}>{{ item.title }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="card stretch stretch-full mb-3" aria-labelledby="report-filter-title">
+    <div class="card-header"><h2 class="card-title mb-0" id="report-filter-title">Filtros</h2></div>
+    <div class="card-body">
+      <form method="get" class="scsi-analytics-filter-grid">
+        <input type="hidden" name="report" value="{{ report_slug }}">
+        {% for field in filter_form %}
+          <div class="scsi-form-field">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<span class="text-danger fs-11">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="scsi-analytics-filter-actions">
+          <button class="btn btn-primary" type="submit"><i class="feather-filter me-1" aria-hidden="true"></i>Aplicar</button>
+          <a class="btn btn-light-brand" href="{% url 'reports:list' %}?report={{ report_slug }}">Limpar</a>
+        </div>
+      </form>
+      {% if filter_labels %}<p class="scsi-analytics-note mb-0 mt-3">Recorte: {{ filter_labels|join:' · ' }}</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="card stretch stretch-full" aria-labelledby="report-table-title">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title mb-1" id="report-table-title">{{ report.title }}</h2>
+        <p class="fs-12 text-muted mb-0">{{ page_obj.paginator.count }} linha(s) no recorte.</p>
+      </div>
+    </div>
+    {% if report.summary %}
+      <div class="card-body border-bottom">
+        <div class="row g-3">
+          {% for label, value in report.summary %}
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="scsi-report-summary">
+                <span>{{ label }}</span>
+                <strong>{{ value }}</strong>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="card-body custom-card-action p-0">
+      <div class="table-responsive scsi-table-wrap scsi-report-table">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>{% for column in report.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in report.rows %}
+              <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+            {% empty %}
+              <tr><td colspan="{{ report.columns|length }}">
+                {% include 'base/components/empty_state.html' with icon='feather-bar-chart-2' title='Nenhum resultado neste recorte' description='Ajuste ou remova os filtros. Os dados exibidos dependem dos registros que seu papel pode consultar.' only %}
+              </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="fs-12 text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        <nav class="d-flex gap-2" aria-label="Paginação do relatório">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-light-brand btn-sm" href="?report={{ report_slug }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-light-brand btn-sm" href="?report={{ report_slug }}{% if filter_query %}&amp;{{ filter_query }}{% endif %}&amp;page={{ page_obj.next_page_number }}">Próxima</a>
+          {% endif %}
+        </nav>
+      </div>
+    {% endif %}
+    {% if report.note %}<div class="card-footer"><p class="scsi-analytics-note mb-0">{{ report.note }}</p></div>{% endif %}
+  </section>
+{% endblock %}
