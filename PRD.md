@@ -1700,10 +1700,10 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 12 — Notificações e UX assíncrona
 
-- [ ] Criar `Notification` em `base` (por usuário, título, mensagem, URL, `read_at`)
-- [ ] Implementar sino de notificações no topbar (contador de não lidas) + página "todas" + marcar como lida (individual e em massa)
-- [ ] Implementar padrão não-bloqueante: loading no botão + toast "você será notificado ao concluir" ao disparar tasks em background
-- [ ] Implementar atualização near-real-time do contador (polling leve ou SSE)
+- [X] Criar `Notification` em `base` (por usuário, título, mensagem, URL, `read_at`)
+- [X] Implementar sino de notificações no topbar (contador de não lidas) + página "todas" + marcar como lida (individual e em massa)
+- [X] Implementar padrão não-bloqueante: loading no botão + toast "você será notificado ao concluir" ao disparar tasks em background
+- [X] Implementar atualização near-real-time do contador (polling leve ou SSE)
 
 ### Sprint 13 — IA (resumos, chat e streaming)
 

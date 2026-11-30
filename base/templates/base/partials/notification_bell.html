@@ -1,0 +1,93 @@
+<div
+  class="nxl-h-item scsi-notification-dropdown"
+  data-notifications
+  data-status-url="{% url 'base:notification_status' %}"
+  data-notification-cursor="{{ notification_cursor|default:0 }}"
+>
+  <details class="scsi-notification-details">
+    <summary
+      class="nxl-head-link me-0 scsi-icon-button scsi-notification-summary"
+      aria-label="Notificações, {{ notification_unread_count|default:0 }} não lidas"
+      title="Notificações"
+    >
+      <i class="feather-bell" aria-hidden="true"></i>
+      <span
+        class="badge bg-danger nxl-h-badge scsi-notification-badge"
+        data-notification-badge
+        aria-live="polite"
+        {% if not notification_unread_count %}hidden{% endif %}
+      >{{ notification_unread_count|default:0 }}</span>
+    </summary>
+    <section
+      class="dropdown-menu dropdown-menu-end nxl-h-dropdown nxl-notifications-menu scsi-notifications-menu"
+      aria-label="Notificações recentes"
+    >
+      <div class="d-flex justify-content-between align-items-center notifications-head">
+        <h2 class="fw-bold text-dark mb-0">Notificações</h2>
+        <form
+          method="post"
+          action="{% url 'base:notification_mark_all_read' %}"
+          data-notification-action="all"
+          {% if not notification_unread_count %}hidden{% endif %}
+        >
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link fs-11 text-success p-0">
+            <i class="feather-check" aria-hidden="true"></i>
+            Marcar todas como lidas
+          </button>
+        </form>
+      </div>
+      <div class="scsi-notification-items" data-notification-items>
+        {% for notification in latest_notifications %}
+          <article
+            class="notifications-item scsi-notification-item{% if not notification.read_at %} is-unread{% endif %}"
+            data-notification-row
+            data-notification-id="{{ notification.pk }}"
+          >
+            <span class="scsi-notification-icon" aria-hidden="true">
+              <i class="feather-bell"></i>
+            </span>
+            <div class="notifications-desc">
+              {% if notification.url %}
+                <a href="{{ notification.url }}" class="font-body scsi-notification-link">
+                  <strong>{{ notification.title }}</strong>
+                  <span>{{ notification.message }}</span>
+                </a>
+              {% else %}
+                <div class="scsi-notification-link">
+                  <strong>{{ notification.title }}</strong>
+                  <span>{{ notification.message }}</span>
+                </div>
+              {% endif %}
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <time class="notifications-date text-muted fs-12" datetime="{{ notification.created_at|date:'c' }}">
+                  {{ notification.created_at|date:'d/m/Y H:i' }}
+                </time>
+                <form
+                  method="post"
+                  action="{% url 'base:notification_mark_read' notification.pk %}"
+                  data-notification-action="single"
+                  {% if notification.read_at %}hidden{% endif %}
+                >
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-link text-success p-0" aria-label="Marcar como lida">
+                    <i class="feather-check" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <p class="scsi-notifications-empty mb-0" data-notification-empty>
+            Você não tem notificações recentes.
+          </p>
+        {% endfor %}
+      </div>
+      <div class="text-center notifications-footer">
+        <a href="{% url 'base:notifications' %}" class="fs-13 fw-semibold text-dark">
+          Ver todas as notificações
+        </a>
+      </div>
+    </section>
+  </details>
+</div>

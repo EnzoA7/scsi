@@ -4,14 +4,28 @@ import re
 import uuid
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 
 from .storage import PrivateMediaStorage
 from .validators import validate_attachment_file
+
+
+def validate_notification_url(value):
+    """Require notification destinations to stay on the current site."""
+    if value and not url_has_allowed_host_and_scheme(
+        value,
+        allowed_hosts=set(),
+        require_https=False,
+    ):
+        raise ValidationError(
+            _('O destino da notificação deve ser um caminho seguro do sistema.')
+        )
 
 
 class TenantQuerySet(models.QuerySet):
@@ -193,3 +207,59 @@ class Attachment(TenantModel):
     def __str__(self):
         """Return the display filename for this attachment."""
         return self.original_name
+
+
+class NotificationQuerySet(models.QuerySet):
+    """Query helpers for notifications owned by an authenticated user."""
+
+    def for_user(self, user):
+        """Return only notifications belonging to the given user."""
+        if not getattr(user, 'is_authenticated', False):
+            return self.none()
+        return self.filter(user=user)
+
+
+class Notification(TimeStampedModel):
+    """An in-app message delivered to one user."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+        verbose_name='usuário',
+    )
+    title = models.CharField('título', max_length=180)
+    message = models.TextField('mensagem')
+    url = models.CharField(
+        'destino',
+        max_length=500,
+        blank=True,
+        validators=[validate_notification_url],
+    )
+    read_at = models.DateTimeField('lida em', null=True, blank=True)
+
+    objects = NotificationQuerySet.as_manager()
+
+    class Meta:
+        ordering = ('-created_at', '-pk')
+        verbose_name = 'notificação'
+        verbose_name_plural = 'notificações'
+        indexes = [
+            models.Index(
+                fields=('user', 'read_at'),
+                name='base_notif_user_read_idx',
+            ),
+            models.Index(
+                fields=('user', 'created_at'),
+                name='base_notif_user_date_idx',
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        """Validate destinations before persisting user-facing links."""
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        """Return a concise notification label for the admin."""
+        return self.title

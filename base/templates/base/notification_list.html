@@ -1,0 +1,103 @@
+{% extends 'base/base_authenticated.html' %}
+
+{% block title %}Notificações{% endblock %}
+{% block page_title %}Notificações{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Notificações</li>{% endblock %}
+
+{% block content %}
+  <section class="card stretch stretch-full scsi-notification-history">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h2 class="card-title mb-1">Todas as notificações</h2>
+        <p class="text-muted fs-12 mb-0">
+          Avisos e atualizações das tarefas da sua conta.
+        </p>
+      </div>
+      {% if notification_unread_count %}
+        <form method="post" action="{% url 'base:notification_mark_all_read' %}" data-notification-action="all">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-light-brand btn-sm">
+            <i class="feather-check me-1" aria-hidden="true"></i>
+            Marcar todas como lidas
+          </button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      {% if notifications %}
+        <div class="scsi-notification-history-list">
+          {% for notification in notifications %}
+            <article
+              class="scsi-notification-history-item{% if not notification.read_at %} is-unread{% endif %}"
+              data-notification-row
+              data-notification-id="{{ notification.pk }}"
+            >
+              <span class="scsi-notification-icon" aria-hidden="true">
+                <i class="feather-bell"></i>
+              </span>
+              <div class="scsi-notification-history-copy">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                  <div>
+                    <h3 class="scsi-notification-history-title">{{ notification.title }}</h3>
+                    <p class="scsi-notification-history-message">{{ notification.message }}</p>
+                  </div>
+                  <time class="text-muted fs-12" datetime="{{ notification.created_at|date:'c' }}">
+                    {{ notification.created_at|date:'d/m/Y H:i' }}
+                  </time>
+                </div>
+                <div class="scsi-notification-history-actions">
+                  {% if notification.url %}
+                    <a href="{{ notification.url }}" class="btn btn-light-brand btn-sm">
+                      Ver detalhes
+                      <i class="feather-arrow-up-right ms-1" aria-hidden="true"></i>
+                    </a>
+                  {% endif %}
+                  <form
+                    method="post"
+                    action="{% url 'base:notification_mark_read' notification.pk %}"
+                    data-notification-action="single"
+                    {% if notification.read_at %}hidden{% endif %}
+                  >
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link btn-sm text-success">
+                      <i class="feather-check me-1" aria-hidden="true"></i>
+                      Marcar como lida
+                    </button>
+                  </form>
+                  {% if notification.read_at %}
+                    <span class="badge bg-soft-success text-success" data-notification-read-label>
+                      Lida
+                    </span>
+                  {% else %}
+                    <span class="badge bg-soft-primary text-primary" data-notification-unread-label>
+                      Não lida
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if is_paginated %}
+          <nav class="scsi-notification-pagination" aria-label="Paginação de notificações">
+            {% if page_obj.has_previous %}
+              <a class="btn btn-light-brand btn-sm" href="?page={{ page_obj.previous_page_number }}">
+                <i class="feather-chevron-left me-1" aria-hidden="true"></i> Anterior
+              </a>
+            {% endif %}
+            <span class="text-muted fs-12">
+              Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+              <a class="btn btn-light-brand btn-sm" href="?page={{ page_obj.next_page_number }}">
+                Próxima <i class="feather-chevron-right ms-1" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        {% include 'base/components/empty_state.html' with icon='feather-bell' title='Nenhuma notificação ainda' description='Quando uma tarefa em segundo plano terminar, você encontrará o aviso aqui.' only %}
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

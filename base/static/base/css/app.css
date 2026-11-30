@@ -37,6 +37,37 @@ body.scsi-app .nxl-header .header-wrapper { display: flex; min-height: 80px; ali
 .scsi-user-copy small { color: var(--bs-secondary); font-size: 10px; }
 .scsi-logout-form { margin: 0; }
 .scsi-logout-form .btn { white-space: nowrap; }
+.scsi-notification-dropdown { position: relative; }
+.scsi-notification-details { position: relative; }
+.scsi-notification-details > summary { list-style: none; cursor: pointer; }
+.scsi-notification-details > summary::-webkit-details-marker { display: none; }
+.scsi-notification-summary { position: relative; }
+.scsi-notification-badge { position: absolute; top: 1px; right: -2px; min-width: 17px; padding: 2px 4px; border: 2px solid var(--bs-white); border-radius: 20px; font-size: 9px; line-height: 1; }
+.scsi-notification-badge[hidden], .scsi-notifications-menu [hidden] { display: none !important; }
+.scsi-notification-details[open] .scsi-notifications-menu { position: absolute; z-index: 1100; top: calc(100% + 12px); right: -8px; display: block; width: min(370px, calc(100vw - 24px)); max-height: min(70vh, 500px); overflow: auto; margin: 0; padding: 0; border: 1px solid var(--bs-border-color); border-radius: 6px; background: var(--bs-white); box-shadow: 0 12px 28px rgb(15 23 42 / 16%); }
+.scsi-notifications-menu .notifications-head { gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bs-border-color); }
+.scsi-notifications-menu .notifications-head h2 { color: var(--bs-dark); font-size: 13px; }
+.scsi-notifications-menu [data-notification-action="all"] { margin: 0; }
+.scsi-notifications-menu .notifications-item { margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--bs-border-color); }
+.scsi-notifications-menu .notifications-item:last-child { border-bottom: 0; }
+.scsi-notification-item.is-unread { background: var(--bs-soft-primary, #f4f6ff); }
+.scsi-notification-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: var(--bs-soft-primary, #e9efff); color: var(--bs-primary); }
+.scsi-notification-link { display: grid; gap: 3px; color: var(--bs-body-color); font-size: 11px; line-height: 1.45; }
+.scsi-notification-link strong { color: var(--bs-dark); font-size: 12px; }
+.scsi-notification-link:hover strong { color: var(--bs-primary); }
+.scsi-notification-link span { overflow-wrap: anywhere; }
+.scsi-notifications-menu .notifications-date { margin-top: 5px; }
+.scsi-notifications-empty { padding: 18px 14px; color: var(--bs-secondary); font-size: 12px; text-align: center; }
+.scsi-notifications-menu .notifications-footer { padding: 12px; border-top: 1px solid var(--bs-border-color); }
+.scsi-notification-history-list { display: grid; gap: 10px; }
+.scsi-notification-history-item { display: flex; align-items: flex-start; gap: 13px; padding: 15px; border: 1px solid var(--bs-border-color); border-radius: 6px; }
+.scsi-notification-history-item.is-unread { border-left: 3px solid var(--bs-primary); background: var(--bs-soft-primary, #f4f6ff); }
+.scsi-notification-history-copy { min-width: 0; flex: 1; }
+.scsi-notification-history-title { margin: 0 0 5px; color: var(--bs-dark); font-size: 13px; font-weight: 600; }
+.scsi-notification-history-message { margin: 0; color: var(--bs-secondary); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.scsi-notification-history-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; }
+.scsi-notification-history-actions form { margin: 0; }
+.scsi-notification-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
 
 body.scsi-app .nxl-container { position: relative; top: 0; left: auto; width: 100%; min-height: 100vh; margin: 0; padding-top: 80px; transition: width .25s ease, margin-left .25s ease; }
 body.scsi-app .nxl-container .nxl-content { width: 100%; min-width: 0; }
@@ -200,6 +231,17 @@ body.scsi-app.scsi-sidebar-open .scsi-sidebar-backdrop { position: fixed; z-inde
 }
 
 html.app-skin-dark body.scsi-app .nxl-header { border-color: #1b2436; background: #0f172a; }
+html.app-skin-dark .scsi-notification-badge { border-color: #0f172a; }
+html.app-skin-dark .scsi-notification-details[open] .scsi-notifications-menu { border-color: #263248; background: #151d30; }
+html.app-skin-dark .scsi-notifications-menu .notifications-head { border-color: #263248; }
+html.app-skin-dark .scsi-notifications-menu .notifications-head h2,
+html.app-skin-dark .scsi-notification-link strong,
+html.app-skin-dark .scsi-notification-history-title { color: #f8fafc; }
+html.app-skin-dark .scsi-notifications-menu .notifications-item { border-color: #263248; }
+html.app-skin-dark .scsi-notification-item.is-unread,
+html.app-skin-dark .scsi-notification-history-item.is-unread { background: #1b2540; }
+html.app-skin-dark .scsi-notification-history-item { border-color: #263248; }
+html.app-skin-dark .scsi-notifications-menu .notifications-footer { border-color: #263248; }
 html.app-skin-dark body.scsi-app .nxl-header .scsi-user-copy strong,
 html.app-skin-dark body.scsi-app .page-header-title h1,
 html.app-skin-dark .scsi-welcome-copy h2,

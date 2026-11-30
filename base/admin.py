@@ -3,10 +3,12 @@
 from pathlib import Path
 
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
 
 from accounts.models import Brokerage
 
-from .models import Attachment
+from .models import Attachment, Notification
 
 
 class TenantBrokerageFilter(admin.SimpleListFilter):
@@ -113,3 +115,43 @@ class AttachmentAdmin(TenantModelAdmin):
         return request.method == 'GET' and super().has_view_permission(
             request, obj
         )
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    """Keep notification administration within the staff member's tenant."""
+
+    list_display = ('title', 'user', 'created_at', 'read_at')
+    list_filter = ('read_at', 'user__role')
+    search_fields = ('title', 'message', 'user__email')
+    readonly_fields = ('created_at', 'updated_at')
+
+    def get_queryset(self, request):
+        """Restrict non-superuser staff to their brokerage's notifications."""
+        queryset = super().get_queryset(request)
+        if request.user.is_superuser:
+            return queryset
+        brokerage_id = getattr(request.user, 'brokerage_id', None)
+        if brokerage_id is None:
+            return queryset.none()
+        return queryset.filter(user__brokerage_id=brokerage_id)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        """Limit notification recipients to users in the current brokerage."""
+        if db_field.name == 'user' and not request.user.is_superuser:
+            users = get_user_model().objects.none()
+            if request.user.brokerage_id is not None:
+                users = get_user_model().objects.filter(
+                    brokerage_id=request.user.brokerage_id
+                )
+            kwargs['queryset'] = users
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    def save_model(self, request, obj, form, change):
+        """Prevent staff from assigning notifications across brokerages."""
+        if not request.user.is_superuser and (
+            request.user.brokerage_id is None
+            or obj.user.brokerage_id != request.user.brokerage_id
+        ):
+            raise PermissionDenied
+        super().save_model(request, obj, form, change)

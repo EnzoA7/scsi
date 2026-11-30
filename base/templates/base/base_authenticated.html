@@ -30,6 +30,7 @@
           <span class="scsi-header-brokerage text-truncate">{{ user.brokerage.trade_name|default:user.brokerage.name|default:'SCSI' }}</span>
         </div>
         <div class="header-right ms-auto d-flex align-items-center gap-2">
+          {% include 'base/partials/notification_bell.html' %}
           <button class="nxl-head-link me-0 scsi-icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema">
             <i class="feather-moon" id="theme-icon" aria-hidden="true"></i>
           </button>
@@ -53,13 +54,13 @@
       <input type="hidden" name="theme" value="{{ user.theme_preference }}">
     </form>
 
-    {% if messages %}
-      <div class="scsi-toast-stack" aria-live="polite" aria-atomic="false">
+    <div class="scsi-toast-stack" aria-live="polite" aria-atomic="false" data-toast-stack>
+      {% if messages %}
         {% for message in messages %}
           {% include 'base/components/toast.html' with message=message variant=message.tags only %}
         {% endfor %}
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
 
     <main class="nxl-container" id="main-content">
       <div class="nxl-content">

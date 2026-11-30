@@ -1,0 +1,15 @@
+<button
+  type="submit"
+  class="btn btn-{{ variant|default:'primary' }} {{ extra_classes }}"
+  data-background-task
+  data-background-message="{{ background_message|default:'Sua solicitação está sendo processada em segundo plano — você será notificado ao concluir.' }}"
+>
+  <span data-background-label>{{ label|default:'Iniciar tarefa' }}</span>
+  <span
+    class="spinner-border spinner-border-sm ms-2"
+    role="status"
+    aria-label="Enviando solicitação"
+    data-background-spinner
+    hidden
+  ></span>
+</button>
