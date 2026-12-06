@@ -40,9 +40,11 @@ O diretório `site/` é artefato gerado e não deve ser editado manualmente.
 
 ## Publicação da documentação
 
-O workflow `.github/workflows/docs.yml` compila e publica o site no GitHub Pages quando há push para `main` ou execução manual. Na primeira execução, ele tenta habilitar Pages para GitHub Actions; políticas do repositório ou da organização podem exigir autorização manual em **Settings → Pages → Build and deployment → GitHub Actions**. O endereço final é informado pelo ambiente `github-pages` do workflow.
+Antes da primeira execução, habilite o Pages uma vez em **Settings → Pages → Build and deployment → Source → GitHub Actions**. Essa configuração exige acesso administrativo ao repositório e não pode ser criada pelo `GITHUB_TOKEN` do workflow.
 
-O workflow publica apenas o site MkDocs; não executa deploy da aplicação. A publicação remota ocorre após o workflow ser executado no GitHub; uma compilação local não envia conteúdo para fora do repositório.
+Depois disso, o workflow `.github/workflows/docs.yml` compila e publica o site quando há push para `main` ou execução manual. O endereço final é informado pelo ambiente `github-pages` do workflow. As Actions estão em versões compatíveis com Node 24.
+
+O workflow publica apenas o site MkDocs; não executa deploy da aplicação. Uma compilação local não envia conteúdo para fora do repositório.
 
 ## Produção
 
