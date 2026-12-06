@@ -31,6 +31,7 @@ urlpatterns = [
     path('partners/', include('partners.urls')),
     path('commissions/', include('commissions.urls')),
     path('crm/', include('crm.urls')),
+    path('ai/', include('ai.urls')),
     path('reports/', include('reports.urls')),
     path('dashboard/', include('dashboard.urls')),
     path('insurers/', include('insurers.urls')),

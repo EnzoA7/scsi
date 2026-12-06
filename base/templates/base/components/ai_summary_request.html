@@ -1,0 +1,4 @@
+<form method="post" action="{% url 'ai:summary_request' entity_type entity_id %}" class="d-inline-flex">
+  {% csrf_token %}
+  {% include 'base/components/background_task_button.html' with label='Resumir com IA' variant='light-brand' extra_classes='btn-sm' only %}
+</form>

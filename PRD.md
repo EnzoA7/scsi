@@ -1707,16 +1707,16 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 13 — IA (resumos, chat e streaming)
 
-- [ ] Criar app `ai` com `ChatSession` e `ChatMessage` (sessões por usuário; papel user/assistant; conteúdo Markdown)
-- [ ] Configurar o client LangChain para o LLM **MiMo-V2.6-Flash via OpenCode Go** (`OPENCODE_GO_BASE_URL`, `OPENCODE_GO_API_KEY`, `AI_MODEL_NAME`)
-- [ ] Implementar tools tenant-scoped (busca de clientes, apólices, propostas, sinistros, negócios, comissões; somente leitura, filtradas por `brokerage_id`)
-- [ ] Implementar o grafo LangGraph do agente de resumo (coleta → síntese com insights em PT-BR)
-- [ ] Implementar Celery task `generate_entity_summary` salvando o resumo em `ai_summary` e criando `Notification` ao final
-- [ ] Implementar botão **"Resumir com IA"** nas telas de detalhes de cliente, proposta, apólice, sinistro e negociação (loading + aviso + não bloqueante)
-- [ ] Implementar o grafo LangGraph do agente de chat (ReAct com tools) respondendo com base nos dados da corretora
-- [ ] Implementar streaming end-to-end: worker publica chunks em canal Redis → view SSE do app retransmite → chat exibe em tempo real
-- [ ] Persistir mensagem `assistant` completa ao final do stream (conteúdo em Markdown na sessão)
-- [ ] Implementar templatetag sanitizada de Markdown → HTML e usá-la no template do chat
+- [X] Criar app `ai` com `ChatSession` e `ChatMessage` (sessões por usuário; papel user/assistant; conteúdo Markdown)
+- [X] Configurar o client LangChain para o LLM **MiMo-V2.6-Flash via OpenCode Go** (`OPENCODE_GO_BASE_URL`, `OPENCODE_GO_API_KEY`, `AI_MODEL_NAME`)
+- [X] Implementar tools tenant-scoped (busca de clientes, apólices, propostas, sinistros, negócios, comissões; somente leitura, filtradas por `brokerage_id`)
+- [X] Implementar o grafo LangGraph do agente de resumo (coleta → síntese com insights em PT-BR)
+- [X] Implementar Celery task `generate_entity_summary` salvando o resumo em `ai_summary` e criando `Notification` ao final
+- [X] Implementar botão **"Resumir com IA"** nas telas de detalhes de cliente, proposta, apólice, sinistro e negociação (loading + aviso + não bloqueante)
+- [X] Implementar o grafo LangGraph do agente de chat (ReAct com tools) respondendo com base nos dados da corretora
+- [X] Implementar streaming end-to-end: worker publica chunks em canal Redis → view SSE do app retransmite → chat exibe em tempo real
+- [X] Persistir mensagem `assistant` completa ao final do stream (conteúdo em Markdown na sessão)
+- [X] Implementar templatetag sanitizada de Markdown → HTML e usá-la no template do chat
 
 ### Sprint 14 — Documentação, dados fake e backup
 

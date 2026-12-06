@@ -27,10 +27,10 @@
         </div>
       </section>
       <section class="card stretch stretch-full mt-3">
-        <div class="card-header"><h2 class="card-title mb-0">Resumo com IA</h2></div>
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><h2 class="card-title mb-0">Resumo com IA</h2>{% include 'base/components/ai_summary_request.html' with entity_type='client' entity_id=client.pk csrf_token=csrf_token only %}</div>
         <div class="card-body">
           {% if client.ai_summary %}<div class="scsi-ai-summary">{{ client.ai_summary|linebreaksbr }}</div>
-          {% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='Quando a análise inteligente estiver habilitada, o resumo do cliente aparecerá aqui.' only %}{% endif %}
+          {% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='Solicite uma análise para gerar um resumo do cliente com insights.' only %}{% endif %}
         </div>
       </section>
       {% include 'base/components/attachments.html' %}

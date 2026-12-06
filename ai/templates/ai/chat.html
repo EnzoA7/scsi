@@ -1,0 +1,90 @@
+{% extends 'base/base_authenticated.html' %}
+{% load static markdown_tags %}
+
+{% block title %}{% if active_session %}{{ active_session.title }}{% else %}Chat com IA{% endif %}{% endblock %}
+{% block page_title %}Chat com IA{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item" aria-current="page">Inteligência artificial</li>{% endblock %}
+{% block page_actions %}
+  <form method="post" action="{% url 'ai:session_create' %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit"><i class="feather-plus me-1" aria-hidden="true"></i>Nova conversa</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3 scsi-chat-layout">
+    <aside class="col-12 col-xl-3">
+      <section class="card stretch stretch-full">
+        <div class="card-header"><h2 class="card-title mb-0">Conversas salvas</h2></div>
+        <div class="card-body scsi-chat-session-list">
+          {% if sessions %}
+            <ul class="list-unstyled mb-0">
+              {% for chat_session in sessions %}
+                <li class="scsi-chat-session{% if active_session.pk == chat_session.pk %} is-active{% endif %}">
+                  <a href="{% url 'ai:session_detail' chat_session.pk %}"{% if active_session.pk == chat_session.pk %} aria-current="page"{% endif %}>
+                    <i class="feather-message-square" aria-hidden="true"></i>
+                    <span><strong>{{ chat_session.title }}</strong><small>{{ chat_session.updated_at|date:'d/m/Y H:i' }}</small></span>
+                  </a>
+                  <form method="post" action="{% url 'ai:session_delete' chat_session.pk %}" data-chat-delete>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-light text-danger" aria-label="Excluir conversa {{ chat_session.title }}" title="Excluir conversa"><i class="feather-trash-2" aria-hidden="true"></i></button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="fs-12 text-muted mb-0">Suas conversas ficam salvas aqui para você continuar quando quiser.</p>
+          {% endif %}
+        </div>
+      </section>
+    </aside>
+
+    <div class="col-12 col-xl-9">
+      <section class="card stretch stretch-full scsi-chat-card">
+        {% if active_session %}
+          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div><h2 class="card-title mb-1">{{ active_session.title }}</h2><span class="fs-11 text-muted">As respostas usam dados da sua corretora e podem levar alguns instantes.</span></div>
+            <span class="badge bg-soft-primary text-primary">Sessão salva</span>
+          </div>
+          <div class="card-body scsi-chat-feed" data-chat-feed aria-live="polite">
+            <div class="scsi-chat-messages" data-chat-message-list>
+              {% if chat_messages %}
+                {% for chat_message in chat_messages %}
+                  <article class="scsi-chat-message{% if chat_message.role == 'user' %} is-user{% else %} is-assistant{% endif %}">
+                    <div class="scsi-chat-message-meta">
+                      <strong>{% if chat_message.role == 'user' %}Você{% else %}Assistente SCSI{% endif %}</strong>
+                      <time datetime="{{ chat_message.created_at|date:'c' }}">{{ chat_message.created_at|date:'d/m/Y H:i' }}</time>
+                    </div>
+                    <div class="scsi-chat-message-content">
+                      {% if chat_message.role == 'assistant' %}{{ chat_message.content|to_html }}{% else %}{{ chat_message.content|linebreaksbr }}{% endif %}
+                    </div>
+                  </article>
+                {% endfor %}
+              {% else %}
+                <div class="scsi-chat-welcome" data-chat-empty>
+                  <span class="scsi-chat-welcome-icon"><i class="feather-cpu" aria-hidden="true"></i></span>
+                  <h3>Como posso ajudar?</h3>
+                  <p>Pergunte sobre clientes, propostas, apólices, sinistros, negociações ou comissões da sua corretora.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-footer">
+            <form method="post" action="{% url 'ai:message_create' active_session.pk %}" class="scsi-chat-compose" data-chat-form>
+              {% csrf_token %}
+              <label class="visually-hidden" for="chat-message">Sua pergunta</label>
+              <textarea id="chat-message" name="content" class="form-control" rows="2" maxlength="6000" placeholder="Escreva sua pergunta..." required data-chat-input></textarea>
+              <button type="submit" class="btn btn-primary" data-chat-send><i class="feather-send me-1" aria-hidden="true"></i>Enviar</button>
+              <small class="text-muted">A resposta será exibida em tempo real. Não inclua dados pessoais desnecessários.</small>
+            </form>
+          </div>
+        {% else %}
+          <div class="card-body">
+            {% include 'base/components/empty_state.html' with icon='feather-message-circle' title='Comece uma conversa' description='Crie uma sessão para conversar com o agente e consultar os dados da sua corretora.' only %}
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+  <script defer src="{% static 'ai/chat.js' %}"></script>
+{% endblock %}

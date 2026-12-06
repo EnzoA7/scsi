@@ -22,6 +22,7 @@
 
 ## Validação
 - Execute os testes e verificações relevantes e informe os comandos usados.
+- Para validar JavaScript neste workspace, use o Node instalado no Ubuntu/WSL por um shell interativo (`bash -ic`), por exemplo `wsl.exe -d Ubuntu --cd <caminho-Wsl-do-repositório> --exec bash -ic 'node --check <arquivo.js>'`. O comando direto `wsl.exe --exec node` pode não carregar o `PATH` configurado pelo gerenciador de versões.
 - Se não conseguir executar alguma validação, diga qual e por quê.
 
 ## Entrega

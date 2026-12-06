@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'partners.apps.PartnersConfig',
     'commissions.apps.CommissionsConfig',
     'crm.apps.CrmConfig',
+    'ai.apps.AiConfig',
     'reports.apps.ReportsConfig',
     'dashboard.apps.DashboardConfig',
     'dj_control_room_base',
