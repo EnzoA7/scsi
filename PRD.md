@@ -841,6 +841,7 @@ networks:
   traefik_public:
     external: true
   scsi_v1_internal:
+    name: scsi_v1_internal
     driver: overlay
     internal: true
   scsi_v1_egress:
@@ -872,10 +873,9 @@ services:
   traefik:
     image: traefik:v3.3
     command:
-      - --providers.docker=true
-      - --providers.docker.swarmmode=true
-      - --providers.docker.exposedbydefault=false
-      - --providers.docker.network=traefik_public
+      - --providers.swarm.endpoint=unix:///var/run/docker.sock
+      - --providers.swarm.exposedbydefault=false
+      - --providers.swarm.network=traefik_public
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
@@ -886,9 +886,8 @@ services:
       - --entrypoints.websecure.http.tls.certResolver=letsencrypt
       - --entrypoints.websecure.http.tls.domains[0].main=portalcorretor.trade
       - --entrypoints.websecure.http.tls.domains[0].sans=*.portalcorretor.trade
-      - --certificatesresolvers.letsencrypt.acme.email=contato@portalcorretor.trade
+      - --certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?LETSENCRYPT_EMAIL_required}
       - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
-      - --certificatesresolvers.letsencrypt.acme.dnschallenge=true
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
       - --api.dashboard=false
@@ -980,13 +979,13 @@ services:
           memory: 128M
       labels:
         - traefik.enable=true
-        - traefik.http.routers.app.rule=Host(`portalcorretor.trade`) || HostRegexp(`{subdomain:[a-z0-9-]+}.portalcorretor.trade`)
+        - 'traefik.http.routers.app.rule=Host(`portalcorretor.trade`) || HostRegexp(`^[a-z0-9-]+\.portalcorretor\.trade$$`)'
         - traefik.http.routers.app.entrypoints=websecure
         - traefik.http.routers.app.tls.certresolver=letsencrypt
         - traefik.http.services.app.loadbalancer.server.port=8000
         - traefik.http.services.app.loadbalancer.healthcheck.path=/health/
         - traefik.http.services.app.loadbalancer.healthcheck.interval=30s
-        - traefik.docker.network=traefik_public
+        - traefik.swarm.network=traefik_public
 
   db:
     image: postgres:18
@@ -1317,7 +1316,10 @@ docker network ls
 ### Passo 6 — Criação dos Docker Secrets
 
 ```bash
-printf '%s' 'cfut_Ihx0KWJpubQ3O5lP676BhNjqSgaf2oybcN7k6MxW0d7544fe' | docker secret create CLOUDFLARE_DNS_API_TOKEN -
+read -r -s -p 'Token Cloudflare: ' CLOUDFLARE_TOKEN
+printf '\n'
+printf '%s' "$CLOUDFLARE_TOKEN" | docker secret create CLOUDFLARE_DNS_API_TOKEN -
+unset CLOUDFLARE_TOKEN
 docker secret ls
 ```
 
@@ -1721,20 +1723,20 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 ### Sprint 14 — Documentação, dados fake e backup
 
 - [X] Criar estrutura `docs/` com documentação de arquitetura, deploy, variáveis, design system e modelo de dados (com Mermaid)
-- [ ] Configurar MkDocs (Material + Mermaid) e publicar a documentação
+- [X] Configurar MkDocs (Material + Mermaid) e publicar a documentação
 - [X] Implementar management command `load_fake_data`: múltiplas corretoras, múltiplos cenários/use cases e **diversas datas diferentes** (histórico 24 meses: clientes, propostas, apólices, itens, sinistros, endossos, renovações, comissões, pipeline com deals em várias etapas, sessões de chat, notificações)
 - [X] Escrever `scripts/backup.sh` (pg_dump + media) com rotação por tempo
 - [X] Documentar rotina de restore a partir dos backups
 
 ### Sprint 15 — Deploy em produção (Docker Swarm na VPS)
 
-- [ ] Escrever `docker-stack.yml` completo: redes (`traefik_public` external, `scsi_v1_internal` internal, `scsi_v1_egress` external), associações exatas da seção 9.2, volumes nomeados, os 6 Docker Secrets (external), variáveis `*_FILE` no `environment` dos serviços e `env_file` apenas com valores não sensíveis
-- [ ] Configurar healthchecks de todos os serviços (app HTTP `/health/`, `pg_isready`, `redis-cli ping`, `rabbitmq-diagnostics check_port_connectivity`) com `start_period`
-- [ ] Configurar `restart_policy` (on-failure + delay/max_attempts/window) e `resources` (limits/reservations) em todos os serviços
-- [ ] Configurar `update_config` do app com `order: start-first` e `failure_action: rollback` (zero-downtime)
-- [ ] Configurar Traefik para o certificado wildcard via Let's Encrypt **DNS-01 + Cloudflare** lendo o secret (`CF_DNS_API_TOKEN_FILE=/run/secrets/CLOUDFLARE_DNS_API_TOKEN`), com `forwardedHeaders.trustedIPs` do Cloudflare e redirect http→https
+- [X] Escrever `docker-stack.yml` completo: redes (`traefik_public` external, `scsi_v1_internal` internal, `scsi_v1_egress` external), associações exatas da seção 9.2, volumes nomeados, os 6 Docker Secrets (external), variáveis `*_FILE` no `environment` dos serviços e `env_file` apenas com valores não sensíveis
+- [X] Configurar healthchecks de todos os serviços (app HTTP `/health/`, `pg_isready`, `redis-cli ping`, `rabbitmq-diagnostics check_port_connectivity`) com `start_period`
+- [X] Configurar `restart_policy` (on-failure + delay/max_attempts/window) e `resources` (limits/reservations) em todos os serviços
+- [X] Configurar `update_config` do app com `order: start-first` e `failure_action: rollback` (zero-downtime)
+- [X] Configurar Traefik para o certificado wildcard via Let's Encrypt **DNS-01 + Cloudflare** lendo o secret (`CF_DNS_API_TOKEN_FILE=/run/secrets/CLOUDFLARE_DNS_API_TOKEN`), com `forwardedHeaders.trustedIPs` do Cloudflare e redirect http→https
 - [ ] Construir/publicar as imagens no GHCR (`ghcr.io/enzoa7/scsi` e `ghcr.io/enzoa7/scsi-rabbitmq`) a partir do build local/CI
-- [ ] Escrever `scripts/deploy.sh` completo: parser seguro de .env, validações de pré-condições (Swarm ativo, os 6 Docker Secrets via `docker secret inspect`, redes traefik_public e scsi_v1_egress, DEBUG=False, localhost em ALLOWED_HOSTS), git pull, build e push das duas imagens, `docker stack deploy --with-registry-auth`, rollout forçado (app/celery_worker/celery_beat) e modo `--skip-build`
+- [X] Escrever `scripts/deploy.sh` completo: parser seguro de .env, validações de pré-condições (Swarm ativo, os 6 Docker Secrets via `docker secret inspect`, redes traefik_public e scsi_v1_egress, DEBUG=False, localhost em ALLOWED_HOSTS), git pull, build e push das duas imagens, `docker stack deploy --with-registry-auth`, rollout forçado (app/celery_worker/celery_beat) e modo `--skip-build`
 - [ ] Provisionar a VPS Ubuntu 26.04 seguindo a seção 10 (Docker, Swarm, redes, secrets, .env de produção)
 - [ ] Executar o primeiro deploy (`./scripts/deploy.sh`) e verificar a emissão do certificado wildcard (DNS-01), todos os healthchecks e as verificações de secrets/vhost do Passo 11
 - [ ] Executar o smoke test completo (seção 10, Passo 13) e validar dashboard/relatórios/IA em produção

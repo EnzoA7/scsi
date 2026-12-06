@@ -1,0 +1,371 @@
+version: "3.8"
+
+networks:
+  traefik_public:
+    external: true
+  scsi_v1_internal:
+    name: scsi_v1_internal
+    driver: overlay
+    internal: true
+  scsi_v1_egress:
+    external: true
+
+volumes:
+  scsi_postgres_data: {}
+  scsi_redis_data: {}
+  scsi_rabbitmq_data: {}
+  scsi_media: {}
+  scsi_static: {}
+  scsi_letsencrypt: {}
+
+secrets:
+  CLOUDFLARE_DNS_API_TOKEN:
+    external: true
+  scsi_postgres_password:
+    external: true
+  scsi_rabbitmq_password:
+    external: true
+  scsi_secret_key:
+    external: true
+  scsi_email_host_password:
+    external: true
+  scsi_opencode_go_api_key:
+    external: true
+
+services:
+  traefik:
+    image: traefik:v3.3
+    command:
+      - --providers.swarm.endpoint=unix:///var/run/docker.sock
+      - --providers.swarm.exposedbydefault=false
+      - --providers.swarm.network=traefik_public
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.traefik.address=:8080
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.forwardedheaders.trustedips=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
+      - --entrypoints.websecure.forwardedheaders.trustedips=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
+      - --entrypoints.websecure.http.tls=true
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --entrypoints.websecure.http.tls.domains[0].main=portalcorretor.trade
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.portalcorretor.trade
+      - "--certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?LETSENCRYPT_EMAIL_required}"
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
+      - --certificatesresolvers.letsencrypt.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53
+      - --ping=true
+      - --ping.entrypoint=traefik
+      - --api.dashboard=false
+      - --log.level=INFO
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/CLOUDFLARE_DNS_API_TOKEN
+    secrets:
+      - source: CLOUDFLARE_DNS_API_TOKEN
+        target: CLOUDFLARE_DNS_API_TOKEN
+    networks:
+      - traefik_public
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - scsi_letsencrypt:/letsencrypt
+    ports:
+      - target: 80
+        published: 80
+        protocol: tcp
+        mode: host
+      - target: 443
+        published: 443
+        protocol: tcp
+        mode: host
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+
+  app:
+    image: ghcr.io/enzoa7/scsi:latest
+    env_file:
+      - .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/scsi_postgres_password
+      RABBITMQ_PASSWORD_FILE: /run/secrets/scsi_rabbitmq_password
+      SECRET_KEY_FILE: /run/secrets/scsi_secret_key
+      EMAIL_HOST_PASSWORD_FILE: /run/secrets/scsi_email_host_password
+      OPENCODE_GO_API_KEY_FILE: /run/secrets/scsi_opencode_go_api_key
+    entrypoint: /app/docker/entrypoint.app.sh
+    command:
+      - gunicorn
+      - core.wsgi:application
+      - --bind
+      - 0.0.0.0:8000
+      - --workers
+      - "3"
+      - --timeout
+      - "120"
+    secrets:
+      - scsi_postgres_password
+      - scsi_rabbitmq_password
+      - scsi_secret_key
+      - scsi_email_host_password
+      - scsi_opencode_go_api_key
+    networks:
+      - traefik_public
+      - scsi_v1_internal
+    volumes:
+      - scsi_media:/app/media
+      - scsi_static:/app/staticfiles
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; assert urllib.request.urlopen('http://localhost:8000/health/', timeout=3).status == 200"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        delay: 15s
+        monitor: 60s
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.60"
+          memory: 448M
+        reservations:
+          cpus: "0.15"
+          memory: 128M
+      labels:
+        - traefik.enable=true
+        - 'traefik.http.routers.app.rule=Host(`portalcorretor.trade`) || HostRegexp(`^[a-z0-9-]+\.portalcorretor\.trade$$`)'
+        - traefik.http.routers.app.entrypoints=websecure
+        - traefik.http.routers.app.tls=true
+        - traefik.http.routers.app.tls.certresolver=letsencrypt
+        - traefik.http.services.app.loadbalancer.server.port=8000
+        - traefik.http.services.app.loadbalancer.healthcheck.path=/health/
+        - traefik.http.services.app.loadbalancer.healthcheck.interval=30s
+        - traefik.swarm.network=traefik_public
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: scsi
+      POSTGRES_USER: scsi
+      POSTGRES_PASSWORD_FILE: /run/secrets/scsi_postgres_password
+    secrets:
+      - scsi_postgres_password
+    networks:
+      - scsi_v1_internal
+    volumes:
+      - scsi_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scsi -d scsi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 1G
+        reservations:
+          cpus: "0.30"
+          memory: 512M
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    networks:
+      - scsi_v1_internal
+    volumes:
+      - scsi_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 192M
+        reservations:
+          cpus: "0.05"
+          memory: 48M
+
+  rabbitmq:
+    image: ghcr.io/enzoa7/scsi-rabbitmq:latest
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: scsi
+      RABBITMQ_DEFAULT_VHOST: scsi
+    secrets:
+      - scsi_rabbitmq_password
+    networks:
+      - scsi_v1_internal
+    volumes:
+      - scsi_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 448M
+        reservations:
+          cpus: "0.20"
+          memory: 192M
+
+  celery_worker:
+    image: ghcr.io/enzoa7/scsi:latest
+    env_file:
+      - .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/scsi_postgres_password
+      RABBITMQ_PASSWORD_FILE: /run/secrets/scsi_rabbitmq_password
+      SECRET_KEY_FILE: /run/secrets/scsi_secret_key
+      EMAIL_HOST_PASSWORD_FILE: /run/secrets/scsi_email_host_password
+      OPENCODE_GO_API_KEY_FILE: /run/secrets/scsi_opencode_go_api_key
+    entrypoint: /app/docker/entrypoint.celery.sh
+    command:
+      - celery
+      - -A
+      - core
+      - worker
+      - -l
+      - info
+      - --concurrency
+      - "2"
+    secrets:
+      - scsi_postgres_password
+      - scsi_rabbitmq_password
+      - scsi_secret_key
+      - scsi_email_host_password
+      - scsi_opencode_go_api_key
+    networks:
+      - scsi_v1_internal
+      - scsi_v1_egress
+    volumes:
+      - scsi_media:/app/media
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A core inspect ping | grep -q pong"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.80"
+          memory: 704M
+        reservations:
+          cpus: "0.20"
+          memory: 192M
+
+  celery_beat:
+    image: ghcr.io/enzoa7/scsi:latest
+    env_file:
+      - .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/scsi_postgres_password
+      RABBITMQ_PASSWORD_FILE: /run/secrets/scsi_rabbitmq_password
+      SECRET_KEY_FILE: /run/secrets/scsi_secret_key
+      EMAIL_HOST_PASSWORD_FILE: /run/secrets/scsi_email_host_password
+      OPENCODE_GO_API_KEY_FILE: /run/secrets/scsi_opencode_go_api_key
+    entrypoint: /app/docker/entrypoint.celery.sh
+    command:
+      - celery
+      - -A
+      - core
+      - beat
+      - -l
+      - info
+      - -s
+      - /tmp/celerybeat-schedule
+    secrets:
+      - scsi_postgres_password
+      - scsi_rabbitmq_password
+      - scsi_secret_key
+      - scsi_email_host_password
+      - scsi_opencode_go_api_key
+    networks:
+      - scsi_v1_internal
+      - scsi_v1_egress
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q beat"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+        reservations:
+          cpus: "0.05"
+          memory: 48M

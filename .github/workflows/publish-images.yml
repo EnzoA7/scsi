@@ -1,0 +1,76 @@
+name: Publish production images
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-production-images
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare image metadata
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/enzoa7/scsi
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+
+      - name: Prepare RabbitMQ image metadata
+        id: rabbitmq-metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/enzoa7/scsi-rabbitmq
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+
+      - name: Build and publish application image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=scsi-app
+          cache-to: type=gha,scope=scsi-app,mode=max
+
+      - name: Build and publish RabbitMQ image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/rabbitmq/Dockerfile
+          push: true
+          tags: ${{ steps.rabbitmq-metadata.outputs.tags }}
+          labels: ${{ steps.rabbitmq-metadata.outputs.labels }}
+          cache-from: type=gha,scope=scsi-rabbitmq
+          cache-to: type=gha,scope=scsi-rabbitmq,mode=max

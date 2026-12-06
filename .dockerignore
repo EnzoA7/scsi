@@ -13,5 +13,6 @@ media
 staticfiles
 backups
 site
+PRD.md
 .vscode
 .idea
