@@ -157,7 +157,7 @@ validate_swarm_prerequisites() {
 
   local secret
   local -a required_secrets=(
-    CLOUDFLARE_DNS_API_TOKEN
+    CLOUDFLARE_DNS_API_TOKEN_v2
     scsi_postgres_password
     scsi_rabbitmq_password
     scsi_secret_key

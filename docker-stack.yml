@@ -19,7 +19,7 @@ volumes:
   scsi_letsencrypt: {}
 
 secrets:
-  CLOUDFLARE_DNS_API_TOKEN:
+  CLOUDFLARE_DNS_API_TOKEN_v2:
     external: true
   scsi_postgres_password:
     external: true
@@ -61,7 +61,7 @@ services:
     environment:
       CF_DNS_API_TOKEN_FILE: /run/secrets/CLOUDFLARE_DNS_API_TOKEN
     secrets:
-      - source: CLOUDFLARE_DNS_API_TOKEN
+      - source: CLOUDFLARE_DNS_API_TOKEN_v2
         target: CLOUDFLARE_DNS_API_TOKEN
     networks:
       - traefik_public

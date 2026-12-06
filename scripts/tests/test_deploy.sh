@@ -44,6 +44,7 @@ case "$1" in
     printf 'active\n'
     ;;
   secret)
+    [[ "$2" != CLOUDFLARE_DNS_API_TOKEN ]] || exit 98
     exit 0
     ;;
   network)

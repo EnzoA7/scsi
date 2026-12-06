@@ -831,7 +831,7 @@ O Swarm **ignora `depends_on` em runtime**: a ordem de subida é garantida por h
 
 - Certificado **wildcard** cobrindo `portalcorretor.trade` e `*.portalcorretor.trade`.
 - Challenge **DNS-01 obrigatório** com provider **Cloudflare** (TLS-01/HTTP-01 não cobrem wildcard). **Nunca** `tlschallenge` e `dnschallenge` simultâneos no mesmo resolver.
-- Token de API do Cloudflare (escopo **Zone > DNS > Edit** na zona `portalcorretor.trade`) armazenado como **Docker Secret** `CLOUDFLARE_DNS_API_TOKEN`, lido pelo Traefik via convenção de arquivo: `CF_DNS_API_TOKEN_FILE=/run/secrets/CLOUDFLARE_DNS_API_TOKEN`. O token **jamais** fica em texto claro no compose/stack ou em `.env` versionado.
+- Token de API do Cloudflare com permissões **Zone > Zone > Read** e **Zone > DNS > Edit**, restrito à zona `portalcorretor.trade`, armazenado como Docker Secret versionado. A versão atual é `CLOUDFLARE_DNS_API_TOKEN_v2`, montada pelo Traefik no caminho estável `/run/secrets/CLOUDFLARE_DNS_API_TOKEN` (`CF_DNS_API_TOKEN_FILE`). O token **jamais** fica em texto claro no compose/stack ou em `.env` versionado.
 - Traefik confia nas faixas de IP do Cloudflare (`forwardedHeaders.trustedIPs`) e redireciona http → https.
 
 ### 9.7 `docker-stack.yml` (referência de produção)
@@ -856,7 +856,7 @@ volumes:
   scsi_letsencrypt: {}
 
 secrets:
-  CLOUDFLARE_DNS_API_TOKEN:
+  CLOUDFLARE_DNS_API_TOKEN_v2:
     external: true
   scsi_postgres_password:
     external: true
@@ -895,7 +895,7 @@ services:
     environment:
       CF_DNS_API_TOKEN_FILE: /run/secrets/CLOUDFLARE_DNS_API_TOKEN
     secrets:
-      - source: CLOUDFLARE_DNS_API_TOKEN
+      - source: CLOUDFLARE_DNS_API_TOKEN_v2
         target: CLOUDFLARE_DNS_API_TOKEN
     networks:
       - traefik_public
@@ -1251,7 +1251,7 @@ docker compose up --build
 **`scripts/deploy.sh`** — executado na própria VPS; ciclo completo [P0]:
 
 1. Carrega o `.env` com **parser seguro de KEY=VALUE** (**jamais** `source`/`.` — caracteres especiais `& $ * @` quebram o shell);
-2. Valida pré-condições: Swarm ativo (`docker info --format '{{.Swarm.LocalNodeState}}'` == `active`); **os 6 Docker Secrets existentes** via `docker secret inspect` (`CLOUDFLARE_DNS_API_TOKEN`, `scsi_postgres_password`, `scsi_rabbitmq_password`, `scsi_secret_key`, `scsi_email_host_password`, `scsi_opencode_go_api_key`); redes overlay `traefik_public` e `scsi_v1_egress` existentes; `DEBUG=False`; `localhost` presente em `ALLOWED_HOSTS`;
+2. Valida pré-condições: Swarm ativo (`docker info --format '{{.Swarm.LocalNodeState}}'` == `active`); **os 6 Docker Secrets existentes** via `docker secret inspect` (`CLOUDFLARE_DNS_API_TOKEN_v2`, `scsi_postgres_password`, `scsi_rabbitmq_password`, `scsi_secret_key`, `scsi_email_host_password`, `scsi_opencode_go_api_key`); redes overlay `traefik_public` e `scsi_v1_egress` existentes; `DEBUG=False`; `localhost` presente em `ALLOWED_HOSTS`;
 3. `git pull`;
 4. Build e push das duas imagens para o GHCR (`ghcr.io/enzoa7/scsi` e `ghcr.io/enzoa7/scsi-rabbitmq`, esta com `docker build -f docker/rabbitmq/Dockerfile`);
 5. `docker stack deploy -c docker-stack.yml scsi --with-registry-auth`;
@@ -1318,7 +1318,7 @@ docker network ls
 ```bash
 read -r -s -p 'Token Cloudflare: ' CLOUDFLARE_TOKEN
 printf '\n'
-printf '%s' "$CLOUDFLARE_TOKEN" | docker secret create CLOUDFLARE_DNS_API_TOKEN -
+printf '%s' "$CLOUDFLARE_TOKEN" | docker secret create CLOUDFLARE_DNS_API_TOKEN_v2 -
 unset CLOUDFLARE_TOKEN
 docker secret ls
 ```
@@ -1338,7 +1338,7 @@ read -s SMTP_PASSWORD && printf '%s' "$SMTP_PASSWORD" | docker secret create scs
 read -s OPENCODE_KEY && printf '%s' "$OPENCODE_KEY" | docker secret create scsi_opencode_go_api_key -
 unset SMTP_PASSWORD OPENCODE_KEY
 
-docker secret ls   # devem constar os 6: CLOUDFLARE_DNS_API_TOKEN + os 5 acima
+docker secret ls   # devem constar os 6: CLOUDFLARE_DNS_API_TOKEN_v2 + os 5 acima
 ```
 
 > Nenhum segredo em texto claro no compose/stack ou em arquivos versionados (NFR-11).
@@ -1774,14 +1774,14 @@ Regras [P0]: `ALLOWED_HOSTS` = **apenas hostnames**, separados por vírgula (o `
 
 | Secret | Uso |
 |---|---|
-| `CLOUDFLARE_DNS_API_TOKEN` | Token Cloudflare (Zone > DNS > Edit, zona `portalcorretor.trade`); lido pelo Traefik via `CF_DNS_API_TOKEN_FILE=/run/secrets/CLOUDFLARE_DNS_API_TOKEN` |
+| `CLOUDFLARE_DNS_API_TOKEN_v2` | Token Cloudflare (Zone > Zone > Read + Zone > DNS > Edit, zona `portalcorretor.trade`); montado pelo Traefik em `/run/secrets/CLOUDFLARE_DNS_API_TOKEN` e lido via `CF_DNS_API_TOKEN_FILE` |
 | `scsi_postgres_password` | Senha do PostgreSQL: `POSTGRES_PASSWORD_FILE` no serviço `db` e `read_secret` no app/worker/beat |
 | `scsi_rabbitmq_password` | Senha do RabbitMQ: wrapper da imagem própria (`RABBITMQ_DEFAULT_PASS`) e `RABBITMQ_PASSWORD_FILE` no app/worker/beat |
 | `scsi_secret_key` | `SECRET_KEY` do Django (`SECRET_KEY_FILE`) |
 | `scsi_email_host_password` | Senha SMTP (`EMAIL_HOST_PASSWORD_FILE`) |
 | `scsi_opencode_go_api_key` | Chave da OpenCode Go (`OPENCODE_GO_API_KEY_FILE`) |
 
-**Rotação (secrets são imutáveis):** 1) gere o novo valor; 2) `docker secret create <nome>_v2 <valor>`; 3) troque a senha no serviço em execução (Postgres: `ALTER USER scsi WITH PASSWORD '...'` — a variável da imagem só vale na primeira inicialização do volume; RabbitMQ: `rabbitmqctl change_password scsi ...`); 4) no `docker-stack.yml`, referencie com sintaxe longa (`source: <nome>_v2`, `target: <nome>`) para o caminho `/run/secrets/<nome>` não mudar; 5) `./scripts/deploy.sh --skip-build`.
+**Rotação (secrets são imutáveis):** 1) gere o novo valor; 2) crie o secret com um sufixo de versão novo (por exemplo, `_v3` quando `_v2` for a versão atual); 3) troque a senha no serviço em execução (Postgres: `ALTER USER scsi WITH PASSWORD '...'` — a variável da imagem só vale na primeira inicialização do volume; RabbitMQ: `rabbitmqctl change_password scsi ...`); 4) no `docker-stack.yml`, referencie o novo secret como `source` e mantenha `target: <nome-estável>` para o caminho `/run/secrets/<nome-estável>` não mudar; 5) atualize o pré-check em `scripts/deploy.sh` e execute `./scripts/deploy.sh --skip-build`.
 
 ### C. Resources sugeridos (VPS 2 vCores / 4 GB)
 
