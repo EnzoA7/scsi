@@ -1720,11 +1720,11 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 
 ### Sprint 14 — Documentação, dados fake e backup
 
-- [ ] Criar estrutura `docs/` com documentação de arquitetura, deploy, variáveis, design system e modelo de dados (com Mermaid)
+- [X] Criar estrutura `docs/` com documentação de arquitetura, deploy, variáveis, design system e modelo de dados (com Mermaid)
 - [ ] Configurar MkDocs (Material + Mermaid) e publicar a documentação
-- [ ] Implementar management command `load_fake_data`: múltiplas corretoras, múltiplos cenários/use cases e **diversas datas diferentes** (histórico 24 meses: clientes, propostas, apólices, itens, sinistros, endossos, renovações, comissões, pipeline com deals em várias etapas, sessões de chat, notificações)
-- [ ] Escrever `scripts/backup.sh` (pg_dump + media) com rotação por tempo
-- [ ] Documentar rotina de restore a partir dos backups
+- [X] Implementar management command `load_fake_data`: múltiplas corretoras, múltiplos cenários/use cases e **diversas datas diferentes** (histórico 24 meses: clientes, propostas, apólices, itens, sinistros, endossos, renovações, comissões, pipeline com deals em várias etapas, sessões de chat, notificações)
+- [X] Escrever `scripts/backup.sh` (pg_dump + media) com rotação por tempo
+- [X] Documentar rotina de restore a partir dos backups
 
 ### Sprint 15 — Deploy em produção (Docker Swarm na VPS)
 

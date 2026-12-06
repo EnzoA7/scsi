@@ -18,6 +18,10 @@ db.sqlite3
 db.sqlite3-journal
 media/
 staticfiles/
+/backups/
+/site/
+/backups/
+/site/
 
 # Environment variables
 .env
