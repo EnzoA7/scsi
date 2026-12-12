@@ -1,4 +1,5 @@
 {% extends 'base/base_authenticated.html' %}
+{% load markdown_tags %}
 
 {% block title %}{{ client.name }}{% endblock %}
 {% block page_title %}Detalhes do cliente{% endblock %}
@@ -29,7 +30,7 @@
       <section class="card stretch stretch-full mt-3">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"><h2 class="card-title mb-0">Resumo com IA</h2>{% include 'base/components/ai_summary_request.html' with entity_type='client' entity_id=client.pk csrf_token=csrf_token only %}</div>
         <div class="card-body">
-          {% if client.ai_summary %}<div class="scsi-ai-summary">{{ client.ai_summary|linebreaksbr }}</div>
+          {% if client.ai_summary %}<div class="scsi-ai-summary">{{ client.ai_summary|to_html }}</div>
           {% else %}{% include 'base/components/empty_state.html' with icon='feather-cpu' title='Nenhum resumo disponível' description='Solicite uma análise para gerar um resumo do cliente com insights.' only %}{% endif %}
         </div>
       </section>
