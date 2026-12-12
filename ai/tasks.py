@@ -19,6 +19,7 @@ from .services import (
     build_summary_graph,
     chat_history_messages,
     iter_chat_text_chunks,
+    make_opencode_session_id,
 )
 
 logger = logging.getLogger(__name__)
@@ -115,7 +116,12 @@ def generate_entity_summary(
             terminal = True
             return False
 
-        result = build_summary_graph().invoke({
+        task_identity = self.request.id or (
+            f'{brokerage_id}:{entity_type}:{entity_id}'
+        )
+        result = build_summary_graph(
+            session_id=make_opencode_session_id('summary', task_identity),
+        ).invoke({
             'entity_type': entity_type,
             'entity_id': entity_id,
             'brokerage_id': brokerage_id,
@@ -220,7 +226,13 @@ def generate_chat_response(user_message_id):
         history.reverse()
         conversation = chat_history_messages(history)
         conversation.append(HumanMessage(content=user_message.content))
-        agent = build_chat_agent(user.brokerage_id)
+        agent = build_chat_agent(
+            user.brokerage_id,
+            session_id=make_opencode_session_id(
+                'chat',
+                f'{user.brokerage_id}:{session.pk}',
+            ),
+        )
         for chunk in iter_chat_text_chunks(agent, conversation):
             chunks.append(chunk)
             _publish_chat_event(

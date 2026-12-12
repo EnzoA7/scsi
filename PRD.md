@@ -585,7 +585,7 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='webmaster@localhost')
 # Agentes de IA — OpenCode Go (chave via Docker Secret em producao)
 OPENCODE_GO_BASE_URL = env('OPENCODE_GO_BASE_URL')
 OPENCODE_GO_API_KEY = read_secret('OPENCODE_GO_API_KEY')
-AI_MODEL_NAME = env('AI_MODEL_NAME', default='MiMo-V2.6-Flash')
+AI_MODEL_NAME = env('AI_MODEL_NAME', default='mimo-v2.6-flash')
 
 # Producao: TLS terminado no Traefik (HTTP interno + X-Forwarded-Proto)
 if not DEBUG:
@@ -1382,8 +1382,8 @@ EMAIL_PORT=587
 EMAIL_HOST_USER=<SMTP_USER>
 EMAIL_USE_TLS=True
 DEFAULT_FROM_EMAIL=contato@portalcorretor.trade
-OPENCODE_GO_BASE_URL=https://opencode.ai/inference/openai/v1
-AI_MODEL_NAME=MiMo-V2.6-Flash
+OPENCODE_GO_BASE_URL=https://opencode.ai/inference/go/openai/v1
+AI_MODEL_NAME=mimo-v2.6-flash
 LETSENCRYPT_EMAIL=contato@portalcorretor.trade
 EOF
 chmod 600 .env
@@ -1461,7 +1461,8 @@ docker service rollback scsi_app                # rollback manual, se necessári
 
 ### 11.1 Modelo e LLM
 
-- Agentes construídos com **LangChain > 1.0** e **LangGraph**; LLM **exclusivamente MiMo-V2.6-Flash via OpenCode Go** (client compatível OpenAI apontado para o gateway — `OPENCODE_GO_BASE_URL` no `.env`; chave via Docker Secret `scsi_opencode_go_api_key`, lida por `OPENCODE_GO_API_KEY_FILE`).
+- Agentes construídos com **LangChain > 1.0** e **LangGraph**; LLM **exclusivamente MiMo-V2.6-Flash via OpenCode Go** (client compatível OpenAI apontado para `https://opencode.ai/inference/go/openai/v1`; ID do modelo `mimo-v2.6-flash`; chave via Docker Secret `scsi_opencode_go_api_key`, lida por `OPENCODE_GO_API_KEY_FILE`).
+- Toda chamada ao Go identifica o cliente como `SCSI/1.0` e envia `x-opencode-session` estável: a mesma sessão salva do chat reutiliza o mesmo identificador; cada tarefa de resumo usa um identificador derivado do ID da task Celery, preservado em retries.
 - Todo processamento pesado roda **no Celery** (worker com egress para a API); o app web **jamais** chama a API do LLM diretamente (NFR: nunca bloqueante + topologia de redes — só `celery_worker`/`celery_beat` têm saída à internet).
 
 ### 11.2 Tools (sempre tenant-scoped)
@@ -1765,7 +1766,7 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 | `EMAIL_HOST_PASSWORD` | — (console em dev) | **— via Docker Secret** (`EMAIL_HOST_PASSWORD_FILE`) |
 | `OPENCODE_GO_BASE_URL` | gateway OpenCode Go | gateway OpenCode Go |
 | `OPENCODE_GO_API_KEY` | chave de dev | **— via Docker Secret** (`OPENCODE_GO_API_KEY_FILE`) |
-| `AI_MODEL_NAME` | `MiMo-V2.6-Flash` | `MiMo-V2.6-Flash` |
+| `AI_MODEL_NAME` | `mimo-v2.6-flash` | `mimo-v2.6-flash` |
 | `LETSENCRYPT_EMAIL` | — | email do ACME |
 
 Regras [P0]: `ALLOWED_HOSTS` = **apenas hostnames**, separados por vírgula (o `.` inicial cobre subdomínios; `localhost`/`127.0.0.1` obrigatórios pelo healthcheck interno). `CSRF_TRUSTED_ORIGINS` = **sempre com esquema https** e wildcard de subdomínio. Lidas via django-environ como listas separadas por vírgula. **Não existe** `DATABASE_URL` nem `CELERY_BROKER_URL`: o `settings.py` monta as conexões por partes e lê as senhas via `read_secret` (`*_FILE` → Docker Secrets em produção; variável direta apenas em dev).

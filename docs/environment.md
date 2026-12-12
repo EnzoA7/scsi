@@ -16,7 +16,7 @@ O `core/settings.py` carrega o `.env` local, mas esse arquivo é ignorado pelo G
 | `CACHE_URL` | URL do backend de cache Redis. |
 | `CELERY_RESULT_BACKEND` | URL do backend de resultados Celery. |
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL` | Transporte e remetente de emails. |
-| `OPENCODE_GO_BASE_URL`, `AI_MODEL_NAME` | Gateway e modelo configurados para tarefas de IA. |
+| `OPENCODE_GO_BASE_URL`, `AI_MODEL_NAME` | API OpenAI-compatible do Go (`https://opencode.ai/inference/go/openai/v1`) e ID do modelo (`mimo-v2.6-flash`). |
 | `LETSENCRYPT_EMAIL` | Email de ACME no deploy de produção. |
 
 ## Segredos
@@ -32,4 +32,5 @@ Segredos abrangem, entre outros, `SECRET_KEY`, `POSTGRES_PASSWORD`, `RABBITMQ_PA
 - `ALLOWED_HOSTS` contém hostnames, não URLs; produção mantém `localhost` e `127.0.0.1` para healthchecks internos.
 - `CSRF_TRUSTED_ORIGINS` inclui o esquema da origem.
 - Não configure `DATABASE_URL` nem `CELERY_BROKER_URL` manualmente: o projeto monta as conexões por partes.
+- Chamadas ao OpenCode Go identificam o cliente como `SCSI/1.0` e enviam um `x-opencode-session` estável por conversa; a chave de API permanece em Docker Secret em produção.
 - Use `America/Sao_Paulo`, `pt-br` e datas/valores localizados na interface.

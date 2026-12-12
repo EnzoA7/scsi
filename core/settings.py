@@ -163,10 +163,10 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='webmaster@localhost')
 
 OPENCODE_GO_BASE_URL = env(
     'OPENCODE_GO_BASE_URL',
-    default='https://opencode.ai/inference/openai/v1',
+    default='https://opencode.ai/inference/go/openai/v1',
 )
 OPENCODE_GO_API_KEY = read_secret('OPENCODE_GO_API_KEY')
-AI_MODEL_NAME = env('AI_MODEL_NAME', default='MiMo-V2.6-Flash')
+AI_MODEL_NAME = env('AI_MODEL_NAME', default='mimo-v2.6-flash')
 
 SECURE_REDIRECT_EXEMPT = [r'^health/$']
 if not DEBUG:

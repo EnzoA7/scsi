@@ -1,6 +1,7 @@
 """LangGraph construction and tenant-scoped summary collection."""
 
 import json
+import uuid
 from typing import NotRequired, TypedDict
 
 from django.conf import settings
@@ -40,13 +41,26 @@ class SummaryState(TypedDict):
     summary: NotRequired[str]
 
 
-def get_llm(*, streaming=False):
-    """Create the OpenCode Go-compatible chat model for Celery workers."""
+def make_opencode_session_id(scope, conversation_key):
+    """Create a stable OpenCode session ID without exposing database IDs."""
+    identifier = uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f'scsi:{scope}:{conversation_key}',
+    )
+    return f'ses_{identifier.hex}'
+
+
+def get_llm(*, session_id, streaming=False):
+    """Create a Go chat model that reuses its provider session across requests."""
     return ChatOpenAI(
         model=settings.AI_MODEL_NAME,
         base_url=settings.OPENCODE_GO_BASE_URL,
         api_key=settings.OPENCODE_GO_API_KEY,
         streaming=streaming,
+        default_headers={
+            'user-agent': 'SCSI/1.0',
+            'x-opencode-session': session_id,
+        },
     )
 
 
@@ -405,8 +419,8 @@ def _tenant_name(model, brokerage_id, object_id):
     ).values_list('name', flat=True).first()
 
 
-def build_summary_graph():
-    """Compile the LangGraph that collects related records and writes insights."""
+def build_summary_graph(*, session_id):
+    """Compile a summary graph bound to one stable OpenCode session."""
     def collect_node(state):
         return {
             'context': collect_entity_context(
@@ -417,7 +431,7 @@ def build_summary_graph():
         }
 
     def synthesize_node(state):
-        llm = get_llm()
+        llm = get_llm(session_id=session_id)
         context = json.dumps(
             state.get('context', {}),
             ensure_ascii=False,
@@ -445,10 +459,10 @@ def build_summary_graph():
     return graph.compile()
 
 
-def build_chat_agent(brokerage_id):
-    """Create a read-only ReAct agent with tools fixed to one brokerage."""
+def build_chat_agent(brokerage_id, *, session_id):
+    """Create a tenant-scoped chat agent with a stable provider session."""
     return create_react_agent(
-        get_llm(streaming=True),
+        get_llm(streaming=True, session_id=session_id),
         build_tenant_tools(brokerage_id),
         prompt=CHAT_SYSTEM_PROMPT,
     )
