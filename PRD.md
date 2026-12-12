@@ -1739,11 +1739,11 @@ Todos com filtros (período, seguradora, ramo, agente, produtor, status) e **exp
 - [X] Configurar `restart_policy` (on-failure + delay/max_attempts/window) e `resources` (limits/reservations) em todos os serviços
 - [X] Configurar `update_config` do app com `order: start-first` e `failure_action: rollback` (zero-downtime)
 - [X] Configurar Traefik para o certificado wildcard via Let's Encrypt **DNS-01 + Cloudflare** lendo o secret (`CF_DNS_API_TOKEN_FILE=/run/secrets/CLOUDFLARE_DNS_API_TOKEN`), com `forwardedHeaders.trustedIPs` do Cloudflare e redirect http→https
-- [ ] Construir/publicar as imagens no GHCR (`ghcr.io/enzoa7/scsi` e `ghcr.io/enzoa7/scsi-rabbitmq`) a partir do build local/CI
+- [X] Construir/publicar as imagens no GHCR (`ghcr.io/enzoa7/scsi` e `ghcr.io/enzoa7/scsi-rabbitmq`) a partir do build local/CI
 - [X] Escrever `scripts/deploy.sh` completo: parser seguro de .env, validações de pré-condições (Swarm ativo, os 6 Docker Secrets via `docker secret inspect`, redes traefik_public e scsi_v1_egress, DEBUG=False, localhost em ALLOWED_HOSTS), git pull, build e push das duas imagens, `docker stack deploy --with-registry-auth`, rollout forçado (app/celery_worker/celery_beat) e modo `--skip-build`
-- [ ] Provisionar a VPS Ubuntu 26.04 seguindo a seção 10 (Docker, Swarm, redes, secrets, .env de produção)
-- [ ] Executar o primeiro deploy (`./scripts/deploy.sh`) e verificar a emissão do certificado wildcard (DNS-01), todos os healthchecks e as verificações de secrets/vhost do Passo 11
-- [ ] Executar o smoke test completo (seção 10, Passo 13) e validar dashboard/relatórios/IA em produção
+- [X] Provisionar a VPS Ubuntu 26.04 seguindo a seção 10 (Docker, Swarm, redes, secrets, .env de produção)
+- [X] Executar o primeiro deploy (`./scripts/deploy.sh`) e verificar a emissão do certificado wildcard (DNS-01), todos os healthchecks e as verificações de secrets/vhost do Passo 11
+- [X] Executar o smoke test completo (seção 10, Passo 13) e validar dashboard/relatórios/IA em produção
 
 ---
 
