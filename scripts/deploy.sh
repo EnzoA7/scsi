@@ -150,9 +150,11 @@ validate_env_file() {
 validate_swarm_prerequisites() {
   command -v docker >/dev/null 2>&1 || fail "Docker CLI não está disponível."
 
-  local swarm_state
-  swarm_state="$(docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null)" \
+  local docker_info swarm_state
+  docker_info="$(docker info 2>/dev/null)" \
     || fail "não foi possível consultar o estado do Docker Swarm."
+  swarm_state="$(awk -F': ' \
+    '$1 ~ /^[[:space:]]*Swarm$/ {print $2; exit}' <<< "$docker_info")"
   [[ "$swarm_state" == active ]] || fail "Docker Swarm não está ativo."
 
   local secret

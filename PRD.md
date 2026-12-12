@@ -1251,7 +1251,7 @@ docker compose up --build
 **`scripts/deploy.sh`** — executado na própria VPS; ciclo completo [P0]:
 
 1. Carrega o `.env` com **parser seguro de KEY=VALUE** (**jamais** `source`/`.` — caracteres especiais `& $ * @` quebram o shell);
-2. Valida pré-condições: Swarm ativo (`docker info --format '{{.Swarm.LocalNodeState}}'` == `active`); **os 6 Docker Secrets existentes** via `docker secret inspect` (`CLOUDFLARE_DNS_API_TOKEN_v2`, `scsi_postgres_password`, `scsi_rabbitmq_password`, `scsi_secret_key`, `scsi_email_host_password`, `scsi_opencode_go_api_key`); redes overlay `traefik_public` e `scsi_v1_egress` existentes; `DEBUG=False`; `localhost` presente em `ALLOWED_HOSTS`;
+2. Valida pré-condições: Swarm ativo (a saída de `docker info` contém `Swarm: active`); **os 6 Docker Secrets existentes** via `docker secret inspect` (`CLOUDFLARE_DNS_API_TOKEN_v2`, `scsi_postgres_password`, `scsi_rabbitmq_password`, `scsi_secret_key`, `scsi_email_host_password`, `scsi_opencode_go_api_key`); redes overlay `traefik_public` e `scsi_v1_egress` existentes; `DEBUG=False`; `localhost` presente em `ALLOWED_HOSTS`;
 3. `git pull`;
 4. Build e push das duas imagens para o GHCR (`ghcr.io/enzoa7/scsi` e `ghcr.io/enzoa7/scsi-rabbitmq`, esta com `docker build -f docker/rabbitmq/Dockerfile`);
 5. `docker stack deploy -c docker-stack.yml scsi --with-registry-auth`;
