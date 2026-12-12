@@ -172,6 +172,7 @@ services:
         - traefik.http.services.app.loadbalancer.server.port=8000
         - traefik.http.services.app.loadbalancer.healthcheck.path=/health/
         - traefik.http.services.app.loadbalancer.healthcheck.interval=30s
+        - traefik.http.services.app.loadbalancer.healthcheck.hostname=portalcorretor.trade
         - traefik.swarm.network=traefik_public
 
   db:

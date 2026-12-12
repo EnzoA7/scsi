@@ -819,6 +819,8 @@ flowchart LR
 | `celery_worker` | `celery -A core inspect ping` | 60s |
 | `celery_beat` | `tr "\0" " " < /proc/1/cmdline \| grep -q beat` | 60s |
 
+O healthcheck do load balancer Traefik para o app envia `Host: portalcorretor.trade`, permitido por `ALLOWED_HOSTS`; sem esse hostname explícito, o Django pode responder `400 DisallowedHost` ao IP interno do container.
+
 O Swarm **ignora `depends_on` em runtime**: a ordem de subida é garantida por healthchecks + `wait_for_db` nos entrypoints + `restart_policy` com delay (NFR-08).
 
 ### 9.5 Políticas de deploy (resilience + zero-downtime)
@@ -985,6 +987,7 @@ services:
         - traefik.http.services.app.loadbalancer.server.port=8000
         - traefik.http.services.app.loadbalancer.healthcheck.path=/health/
         - traefik.http.services.app.loadbalancer.healthcheck.interval=30s
+        - traefik.http.services.app.loadbalancer.healthcheck.hostname=portalcorretor.trade
         - traefik.swarm.network=traefik_public
 
   db:
