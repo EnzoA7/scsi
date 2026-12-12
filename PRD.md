@@ -734,7 +734,7 @@ markdown_extensions:
 
 | Serviço | Imagem | Função | Redes |
 |---|---|---|---|
-| `traefik` | `traefik:v3.3` | web server / load balancer, TLS wildcard | `traefik_public` |
+| `traefik` | `traefik:v3.8.2` | web server / load balancer, TLS wildcard | `traefik_public` |
 | `app` | `ghcr.io/enzoa7/scsi` | Django (gunicorn), 2 réplicas | `traefik_public`, `scsi_v1_internal` |
 | `db` | `postgres:18` | PostgreSQL do app | `scsi_v1_internal` |
 | `redis` | `redis:8-alpine` | result backend Celery + cache do app | `scsi_v1_internal` |
@@ -871,7 +871,7 @@ secrets:
 
 services:
   traefik:
-    image: traefik:v3.3
+    image: traefik:v3.8.2
     command:
       - --providers.swarm.endpoint=unix:///var/run/docker.sock
       - --providers.swarm.exposedbydefault=false
