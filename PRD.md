@@ -833,6 +833,7 @@ O Swarm **ignora `depends_on` em runtime**: a ordem de subida é garantida por h
 
 - Certificado **wildcard** cobrindo `portalcorretor.trade` e `*.portalcorretor.trade`.
 - Challenge **DNS-01 obrigatório** com provider **Cloudflare** (TLS-01/HTTP-01 não cobrem wildcard). **Nunca** `tlschallenge` e `dnschallenge` simultâneos no mesmo resolver.
+- Os domínios `main` e `sans` do certificado são definidos no router TLS do app; no Traefik, a configuração TLS do router substitui a configuração TLS do entrypoint.
 - Token de API do Cloudflare com permissões **Zone > Zone > Read** e **Zone > DNS > Edit**, restrito à zona `portalcorretor.trade`, armazenado como Docker Secret versionado. A versão atual é `CLOUDFLARE_DNS_API_TOKEN_v2`, montada pelo Traefik no caminho estável `/run/secrets/CLOUDFLARE_DNS_API_TOKEN` (`CF_DNS_API_TOKEN_FILE`). O token **jamais** fica em texto claro no compose/stack ou em `.env` versionado.
 - Traefik confia nas faixas de IP do Cloudflare (`forwardedHeaders.trustedIPs`) e redireciona http → https.
 
@@ -885,9 +886,6 @@ services:
       - --entrypoints.web.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
       - --entrypoints.websecure.forwardedHeaders.trustedIPs=173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22
       - --entrypoints.websecure.http.tls=true
-      - --entrypoints.websecure.http.tls.certResolver=letsencrypt
-      - --entrypoints.websecure.http.tls.domains[0].main=portalcorretor.trade
-      - --entrypoints.websecure.http.tls.domains[0].sans=*.portalcorretor.trade
       - --certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL:?LETSENCRYPT_EMAIL_required}
       - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
       - --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare
@@ -984,6 +982,8 @@ services:
         - 'traefik.http.routers.app.rule=Host(`portalcorretor.trade`) || HostRegexp(`^[a-z0-9-]+\.portalcorretor\.trade$$`)'
         - traefik.http.routers.app.entrypoints=websecure
         - traefik.http.routers.app.tls.certresolver=letsencrypt
+        - traefik.http.routers.app.tls.domains[0].main=portalcorretor.trade
+        - traefik.http.routers.app.tls.domains[0].sans=*.portalcorretor.trade
         - traefik.http.services.app.loadbalancer.server.port=8000
         - traefik.http.services.app.loadbalancer.healthcheck.path=/health/
         - traefik.http.services.app.loadbalancer.healthcheck.interval=30s
