@@ -18,7 +18,7 @@
       return;
     }
     if (empty) empty.hidden = true;
-    new ApexCharts(container, {
+    const chartConfig = {
       chart: {
         height: options.height || 280,
         width: '100%',
@@ -29,17 +29,21 @@
       },
       colors: options.colors || palette,
       series: options.series,
-      labels: options.labels,
-      plotOptions: options.plotOptions,
-      stroke: options.stroke,
       dataLabels: options.dataLabels ?? { enabled: false },
       legend: { position: 'bottom', fontSize: '12px' },
       grid: { borderColor: '#e8ecf3', strokeDashArray: 4 },
-      xaxis: options.xaxis,
-      yaxis: options.yaxis,
       tooltip: { y: { formatter: options.formatter || ((value) => value) } },
       noData: { text: 'Sem dados no período' },
-    }).render();
+    };
+
+    // Only pass defined chart options so undefined values do not erase ApexCharts defaults.
+    ['labels', 'plotOptions', 'stroke', 'xaxis', 'yaxis'].forEach((key) => {
+      if (options[key] !== undefined) {
+        chartConfig[key] = options[key];
+      }
+    });
+
+    new ApexCharts(container, chartConfig).render();
   }
 
   const monthly = charts.monthly;
